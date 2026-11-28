@@ -124,9 +124,11 @@ function computeSections(geometry, count = 90) {
 
 let modelViewerPromise = null;
 const downloads = new Map();
+// a model can also come as {"b64": "..."} JSON, for hosts that only serve web file types
+const unb64 = (j) => { const s = atob(j.b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
 function download(url, kind) {
   const key = kind + ' ' + url;
-  if (!downloads.has(key)) downloads.set(key, fetch(url).then((r) => { if (!r.ok) { downloads.delete(key); throw new Error(url.split('/').pop() + ' ' + r.status); } return kind === 'json' ? r.json() : r.arrayBuffer(); }));
+  if (!downloads.has(key)) downloads.set(key, fetch(url).then((r) => { if (!r.ok) { downloads.delete(key); throw new Error(url.split('/').pop() + ' ' + r.status); } return kind === 'json' ? r.json() : /\.b64\.json$/.test(url) ? r.json().then(unb64) : r.arrayBuffer(); }));
   return downloads.get(key);
 }
 function loadModelViewer() {
@@ -155,6 +157,7 @@ const ICON = {
 const svg = (k) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 
 const CSS = `
+:host([minimal]) .col,:host([minimal]) .ar,:host([minimal]) .hint{display:none!important}
 :host{display:block;position:relative;width:100%;height:100%;min-height:480px;font-family:var(--kk-font,inherit);color:#fff;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
 .wrap{position:absolute;inset:0;overflow:hidden;border-radius:var(--kk-radius,0);background:var(--kk-bg,radial-gradient(120% 90% at 30% 20%,#3a2f7a 0%,#231455 55%,#150a33 100%));container-type:inline-size}
@@ -208,7 +211,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :host([controls="external"]) .note{top:64px}`;
 
 class KKToyViewer extends HTMLElement {
-  static get observedAttributes() { return ['model', 'size', 'base']; }
+  static get observedAttributes() { return ['model', 'size', 'base', 'colour', 'colour2', 'spin']; }
 
   connectedCallback() {
     if (this._root) return;
@@ -253,7 +256,9 @@ class KKToyViewer extends HTMLElement {
 
   attributeChangedCallback(name, oldV, newV) {
     if (!this._started || oldV === newV) return;
-    if (name === 'model') this._loadManifest().catch((e) => this._fail(e));
+    if (name === 'model') { this._framed = false; this._loadManifest().catch((e) => this._fail(e)); }
+    if (name === 'colour' || name === 'colour2') { if (this._current) this._paint(this._cache[this._current.model]); return; }
+    if (name === 'spin') { this._controls.autoRotate = newV !== null && newV !== 'false'; return; }
     if (!this._manifest) return;   // size/base set before the model loads are read when it does
     if (name === 'size' && newV) this._selectSize(newV);
     if (name === 'base' && newV) this._selectBase(newV);
@@ -295,6 +300,9 @@ class KKToyViewer extends HTMLElement {
     // vertical finger drags scroll the page; sideways drags spin the toy
     r.domElement.style.touchAction = 'pan-y';
     c.addEventListener('change', () => { this._dirty = true; });
+    c.autoRotateSpeed = 1.6; c.autoRotate = this.hasAttribute('spin') && this.getAttribute('spin') !== 'false';
+    c.addEventListener('start', () => { clearTimeout(this._spinT); if (c.autoRotate) { this._spinWas = true; c.autoRotate = false; } });
+    c.addEventListener('end', () => { if (this._spinWas) this._spinT = setTimeout(() => { if (this.hasAttribute('spin')) c.autoRotate = true; }, 5000); });
 
     const key = new DirectionalLight(0xffffff, 2.2); key.position.set(0.5, 0.9, 0.6); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -494,7 +502,7 @@ class KKToyViewer extends HTMLElement {
       this._cache[key].material.clippingPlanes = [this._cutPlane]; this._cache[key].material.clipShadows = true;
     }
     st.hidden = true;
-    const mesh = this._cache[key]; this._current = v; this._baseId = v.base || this._baseId;
+    const mesh = this._cache[key]; this._current = v; this._baseId = v.base || this._baseId; this._paint(mesh);
     this._toy.clear(); this._toy.add(mesh);
     new Box3().setFromObject(mesh).getSize(this._size3);
     this._buildCut(mesh); this._buildExtras(); if (this._state.cut) this._setCut(true, true);
@@ -506,6 +514,34 @@ class KKToyViewer extends HTMLElement {
     this._$('.bases').hidden = here.length < 2;
     this._prepareAR(v);
     this.dispatchEvent(new CustomEvent('kk-size', { detail: { size: v.id, base: v.base }, bubbles: true, composed: true }));
+  }
+
+  // Colour preview: colour = main pour, colour2 = a second colour swirled through it (marbled like a two-colour pour)
+  _paint(mesh) {
+    if (!mesh) return;
+    const mat = mesh.material, c1 = this.getAttribute('colour'), c2 = this.getAttribute('colour2');
+    mat.color.set(c1 || this._manifest.color || '#7A48E8');
+    if (!mat.userData.kk) {
+      mat.userData.kk = { kkC2: { value: new Color('#ffffff') }, kkMix: { value: 0 } };
+      mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, mat.userData.kk);
+        sh.vertexShader = 'varying vec3 vKkPos;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKkPos = position;');
+        sh.fragmentShader = `uniform vec3 kkC2; uniform float kkMix; varying vec3 vKkPos;
+float kkH(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float kkN(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(kkH(i), kkH(i + vec3(1,0,0)), f.x), mix(kkH(i + vec3(0,1,0)), kkH(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(kkH(i + vec3(0,0,1)), kkH(i + vec3(1,0,1)), f.x), mix(kkH(i + vec3(0,1,1)), kkH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float kkF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * kkN(p); p *= 2.03; a *= 0.5; } return s; }
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  vec3 kq = vKkPos * 22.0; vec3 kw = vec3(kkF(kq + vec3(0.0, 1.7, 3.1)), kkF(kq + vec3(5.2, 1.3, 2.8)), kkF(kq + vec3(2.3, 7.1, 0.4)));
+  float kband = sin((vKkPos.y * 30.0 + kkF(kq + 3.0 * kw) * 7.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb, kkC2, kkMix * smoothstep(-0.25, 0.25, kband));`);
+      };
+      mat.customProgramCacheKey = () => 'kk-swirl'; mat.needsUpdate = true;
+    }
+    mat.userData.kk.kkMix.value = c2 ? 1 : 0;
+    if (c2) mat.userData.kk.kkC2.value.set(c2);
+    this._dirty = true;
   }
 
   _frame() {
