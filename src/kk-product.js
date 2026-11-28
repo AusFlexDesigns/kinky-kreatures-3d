@@ -4,6 +4,7 @@
 // `kk-add-to-cart`, answering on the `cart-status` attribute. Everything is drawn in the light DOM
 // (not a shadow root) so search engines read the product name, description and sections as page text.
 import qrcode from 'qrcode-generator';
+import { currentCountry, onCountry, ensureCountry, openPicker, isUs, usPrice, countryName } from './ship-to.js';
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'main';
@@ -173,6 +174,9 @@ const CSS = `
 .kkp-price{font:800 36px/1.1 Montserrat,Arial,sans-serif}.kkp-price small{font-size:16px;font-weight:600;color:var(--soft2)}
 .kkp-price s{font-size:20px;color:var(--soft2);font-weight:600;margin-left:8px}
 .kkp-pay{font-size:14px;color:var(--soft2);margin-top:4px}
+.kkp-ship{font-size:13px;color:var(--soft2);margin-top:6px}.kkp-ship b{color:var(--text)}
+.kkp-ship button{background:none;border:0;padding:0;margin-left:4px;color:var(--lav);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.kkp-ship .us{display:block;color:var(--pink);font-weight:600;margin-top:2px}
 .kkp-hook{color:var(--text)}
 .kkp-opt{border:0;margin:0;padding:0;min-width:0}
 .kkp-opt legend{display:flex;justify-content:space-between;gap:10px;width:100%;padding:0;margin-bottom:10px;font:800 13px/1.3 Montserrat,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
@@ -468,7 +472,7 @@ function qrSVG(text) {
 
 // =====================================================================================
 class KKProductPage extends HTMLElement {
-  static get observedAttributes() { return ['product', 'cart-status']; }
+  static get observedAttributes() { return ['product', 'cart-status', 'us-pricing', 'listening']; }
 
   connectedCallback() {
     injectCSS();
@@ -478,15 +482,30 @@ class KKProductPage extends HTMLElement {
       this._ro.observe(document.documentElement);
       window.addEventListener('resize', () => this._fitWidth());
     }
+    if (!this._offC) this._offC = onCountry(() => { if (this._rootEl && this._p) this._update(); if (this._ownsCountry) this._tellCountry(); });
+    // The header's "Shipping to" button asks first-time visitors; without it, this page asks.
+    if (!document.querySelector('kk-ship-to')) ensureCountry();
     if (this.getAttribute('product')) this._load();
   }
+  get _ownsCountry() { return !document.querySelector('kk-ship-to'); }
+  _tellCountry() {
+    const c = currentCountry();
+    if (c) this.dispatchEvent(new CustomEvent('kk-ship-to', { bubbles: true, detail: { country: c } }));
+  }
+  get _usp() {
+    if (this._uspCache === undefined) { try { this._uspCache = JSON.parse(this.getAttribute('us-pricing') || 'null'); } catch (e) { this._uspCache = null; } }
+    return this._uspCache;
+  }
+  get _isUS() { return !!this._usp && isUs(currentCountry()); }
 
-  disconnectedCallback() { if (this._ro) this._ro.disconnect(); this._ro = null; }
+  disconnectedCallback() { if (this._ro) this._ro.disconnect(); this._ro = null; if (this._offC) this._offC(); this._offC = null; }
 
   attributeChangedCallback(name, oldV, newV) {
     if (oldV === newV || !newV) return;
     if (name === 'product' && this.isConnected) this._load();
     if (name === 'cart-status') this._cartStatus(newV);
+    if (name === 'us-pricing') { this._uspCache = undefined; if (this._rootEl && this._p) this._update(); }
+    if (name === 'listening' && this._ownsCountry) this._tellCountry();
   }
 
   // Wix places custom elements in a fixed-width column; break out to the full window width.
@@ -615,7 +634,7 @@ class KKProductPage extends HTMLElement {
         <h1>${esc(main)}${sub ? `<span class="kkp-sr"> – </span><span class="kkp-h1sub">${esc(sub)}</span>` : ''}</h1>
         ${this._revCount ? `<a class="kkp-rate" href="#kkp-reviews" data-torev>${stars(this._revAvg, 17)}<span><b>${this._revAvg.toFixed(1)}</b> · ${this._revCount} review${this._revCount === 1 ? '' : 's'}</span></a>` : ''}
       </div>
-      <div><p class="kkp-price" data-price></p><p class="kkp-pay" data-pay></p></div>
+      <div><p class="kkp-price" data-price></p><p class="kkp-pay" data-pay></p><p class="kkp-ship" data-ship></p></div>
       ${x.hook ? `<p class="kkp-hook">${esc(x.hook)}</p>` : ''}
       ${this._opts.map((o) => this._optHTML(o)).join('')}
       ${this._choiceMods.map((m) => this._modHTML(m)).join('')}
@@ -904,10 +923,20 @@ class KKProductPage extends HTMLElement {
     // price
     const price = $(r, '[data-price]'), pay = $(r, '[data-pay]');
     if (v) {
-      const cmp = v.compareAt && v.compareAt > v.price ? `<s>${esc(money(v.compareAtFormatted))}</s>` : '';
-      price.innerHTML = `${esc(money(v.formatted))}${cmp} <small>${esc(this._p.currency || '')}</small>`;
-      pay.textContent = `or 4 interest-free payments of ${money(v.formatted).replace(/[\d.,]+/, (n) => (Number(n.replace(/,/g, '')) / 4).toFixed(2))} with Afterpay or PayPal`;
+      // US visitors: one price with US import duty included (the cart charges the same price)
+      const us = this._isUS;
+      const fmt = (n) => money('$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      const now = us ? fmt(usPrice(v.price, this._usp)) : money(v.formatted);
+      const was = v.compareAt && v.compareAt > v.price ? (us ? fmt(usPrice(v.compareAt, this._usp)) : money(v.compareAtFormatted)) : '';
+      price.innerHTML = `${esc(now)}${was ? `<s>${esc(was)}</s>` : ''} <small>${esc(this._p.currency || '')}</small>`;
+      pay.textContent = `or 4 interest-free payments of ${now.replace(/[\d.,]+/, (n) => (Number(n.replace(/,/g, '')) / 4).toFixed(2))} with Afterpay or PayPal`;
     } else { price.textContent = 'Unavailable'; pay.textContent = ''; }
+    const ship = $(r, '[data-ship]');
+    if (ship) {
+      const c = currentCountry();
+      ship.innerHTML = c ? `Prices for <b>${esc(countryName(c))}</b><button type="button" data-shipchange>Change</button>${this._isUS ? '<span class="us">US import duty included · nothing extra to pay on delivery</span>' : ''}` : '';
+      const b = $(ship, '[data-shipchange]'); if (b) b.onclick = () => openPicker();
+    }
     // size details + summary + add button
     const sc = this._choice(this._sizeOpt), bc = this._choice(this._baseOpt);
     const allSz = this._x.sizes || [];
@@ -1079,7 +1108,7 @@ class KKProductPage extends HTMLElement {
     this._adding = true; this._reqId = String(Date.now());
     const add = $(this._rootEl, '[data-add]'); add.disabled = true; add.textContent = 'ADDING…'; msg.textContent = '';
     this._addTimer = setTimeout(() => this._cartStatus(JSON.stringify({ id: this._reqId, ok: false, message: 'That took too long. Please try again.' })), 20000);
-    this.dispatchEvent(new CustomEvent('kk-add-to-cart', { bubbles: true, detail: { id: this._reqId, productId: this._p.id, variantId: v.id, quantity: this._qty, customTextFields: custom, modifierChoices: { ...this._modSel } } }));
+    this.dispatchEvent(new CustomEvent('kk-add-to-cart', { bubbles: true, detail: { id: this._reqId, productId: this._p.id, variantId: v.id, quantity: this._qty, customTextFields: custom, modifierChoices: { ...this._modSel }, country: currentCountry() || 'AU' } }));
   }
   _cartStatus(json) {
     let s; try { s = JSON.parse(json); } catch (e) { return; }
