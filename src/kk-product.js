@@ -14,7 +14,7 @@ const BASE = /\/dist\/kk-product(\.min)?\.js(\?.*)?$/.test(SCRIPT_SRC)
 const VIEWER_SRC = BASE + 'dist/kk-viewer.js';
 // 3D web files are served from their own repository on GitHub Pages (too big for jsDelivr's 50 MB limit)
 const MODELS = 'https://ausflexdesigns.github.io/kinky-kreatures-models/models/';
-const AU_MADE = 'https://static.wixstatic.com/media/50feb9_a60b1806a19e4adb9f56318e51970668~mv2.png/v1/crop/x_149,y_122,w_929,h_861/fill/w_96,h_89,al_c,q_85,enc_auto/australian-made.png';
+const AU_MADE = BASE + 'assets/australian-made.webp'; // official Australian Made logo (white tile)
 
 // ---------- small helpers ----------
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,11 +110,11 @@ const FEATURE_ICON = {
   lotus: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26c-3-3-4-8-0-16 4 8 3 13 0 16z"/><path d="M16 26c-5 0-10-4-11-11 6 1 9 5 11 11zM16 26c5 0 10-4 11-11-6 1-9 5-11 11z"/><path d="M5 29h22" stroke="#FF7AB6"/></svg>',
   chip: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="14" height="14" rx="2"/><rect x="13" y="13" width="6" height="6" stroke="#FF7AB6"/><path d="M13 9V4M19 9V4M13 28v-5M19 28v-5M9 13H4M9 19H4M28 13h-5M28 19h-5"/></svg>',
   wave: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-4 6 4 10 0s6 4 10 0 4-2 6 0"/><path d="M3 20c4-4 6 4 10 0s6 4 10 0 4-2 6 0" stroke="#FF7AB6"/></svg>',
-  aumade: `<img src="${AU_MADE}" alt="Australian Made logo" width="52" height="48" loading="lazy">`,
+  aumade: `<img src="${AU_MADE}" alt="Australian Made logo" width="52" height="47" loading="lazy" style="background:#fff;border-radius:8px;padding:3px;box-sizing:border-box;object-fit:contain">`,
 };
 
 const TRUST = {
-  aumade: `<li><img src="${AU_MADE}" alt="" width="32" height="30">Australian Made Certified</li>`,
+  aumade: `<li><img src="${AU_MADE}" alt="" width="34" height="31">Australian Made Certified</li>`,
   silicone: `<li>${icon('shield')}Skin-safe silicone</li>`,
   ships: `<li>${icon('truck')}Ships in 2–5 business days</li>`,
   plain: `<li>${icon('box')}Plain, unmarked packaging</li>`,
@@ -228,7 +228,7 @@ const CSS = `
 .kkp-add:hover{filter:brightness(1.1)}.kkp-add[disabled]{opacity:.7;cursor:progress}
 .kkp-msg{font-size:14px;color:var(--pink)}.kkp-msg.ok{color:#9EF0B5}.kkp-msg:empty{display:none}
 .kkp-trust{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:14px;color:var(--text)}
-.kkp-trust li{display:flex;gap:10px;align-items:center}.kkp-trust svg{color:var(--lav);flex:0 0 auto}.kkp-trust img{width:32px;height:30px;flex:0 0 auto}
+.kkp-trust li{display:flex;gap:10px;align-items:center}.kkp-trust svg{color:var(--lav);flex:0 0 auto}.kkp-trust img{width:34px;height:31px;flex:0 0 auto;background:#fff;border-radius:6px;padding:2px;box-sizing:border-box;object-fit:contain}
 .kkp-sec{margin-top:40px}
 .kkp-sec>h2,.kkp-h2{font-size:34px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin-bottom:24px}
 .kkp-feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
