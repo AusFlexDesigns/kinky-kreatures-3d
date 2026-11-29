@@ -64,7 +64,7 @@ kk-cart-note .kkcn{display:flex;gap:12px;align-items:flex-start;padding:12px 16p
 kk-cart-note .kkcn svg{flex:none;width:22px;height:22px;color:#C9B4FF;margin-top:1px}
 kk-cart-note .kkcn b{color:#fff}kk-cart-note .kkcn .big{font:800 15px/1.3 Montserrat,Arial,sans-serif;color:#fff;display:block;margin-bottom:2px}
 kk-cart-note .kkcn .us{color:#FF9CC8;font-weight:600}
-kk-cart-note[compact]{display:block}kk-cart-note[compact] .kkcn{border-radius:0;border-width:0 0 1px;padding:14px 18px;font-size:13px;min-height:100%;box-sizing:border-box}kk-cart-note[compact] .kkcn .big{font-size:14px}
+kk-cart-note[compact]{display:block;height:100%}kk-cart-note[compact] .kkcn{border:0;border-radius:0;background:#fff;color:#3a3348;padding:10px 0 8px 20px;font-size:12px;line-height:1.35;height:100%;box-sizing:border-box;align-items:center}kk-cart-note[compact] .kkcn b{color:#160E2A}kk-cart-note[compact] .kkcn .big{color:#160E2A;font-size:13.5px;margin-bottom:1px}kk-cart-note[compact] .kkcn svg{display:none}
 @media (max-width:760px){kk-cart-note .kkcn{font-size:12.5px;padding:10px 12px;gap:9px}kk-cart-note .kkcn .big{font-size:13px}kk-cart-note .kkcn svg{width:18px;height:18px}}`;
 const AUD = (v) => 'A$' + Number(v).toFixed(2);
 class KKCartNote extends HTMLElement {
@@ -83,6 +83,12 @@ class KKCartNote extends HTMLElement {
     const showCur = sandbox && cur === SITE_CURRENCY ? 'USD' : cur;
     const rate = (getPricing().rates || {})[showCur];
     const tot = Number(this.getAttribute('aud-total'));
+    if (this.hasAttribute('compact')) {
+      const sub = tot > 0 && rate > 0 ? `${AUD(tot)} is about <b>${formatMoney(tot * rate, showCur)} ${showCur}</b> – same as our product pages.` : `Same amounts as the ${showCur} prices on our product pages.`;
+      this.innerHTML = `<div class="kkcn" role="note"><svg></svg><div><span class="big">Your cart is in Australian dollars (AUD)</span>${sub}</div></div>`;
+      this.dispatchEvent(new CustomEvent('kk-cart-note', { detail: { show: true }, bubbles: true }));
+      return;
+    }
     const line = tot > 0 && rate > 0 ? `Your subtotal of <b>${AUD(tot)}</b> is about <b>${formatMoney(tot * rate, showCur)} ${showCur}</b> – the same prices you saw on our product pages.` : `The prices you saw in ${showCur} on our product pages are the same amounts, shown here in AUD.`;
     this.innerHTML = `<div class="kkcn" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><div><span class="big">Your cart is in Australian dollars (AUD)</span>${line} Your card is charged in AUD and your bank converts it at its own rate.${isUs(c) ? ' <span class="us">US import duty is already included.</span>' : ''}</div></div>`;
     this.dispatchEvent(new CustomEvent('kk-cart-note', { detail: { show: true }, bubbles: true }));
