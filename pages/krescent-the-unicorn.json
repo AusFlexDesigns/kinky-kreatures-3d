@@ -1,5 +1,6 @@
 {
  "model": "krescent",
+ "character": "assets/kreatures/krescent.svg",
  "shortName": "Krescent",
  "eyebrow": "UNICORN · MADE TO ORDER",
  "hook": "A mythical unicorn stallion with a gentle, ergonomic curve and a heart-shaped flare.",

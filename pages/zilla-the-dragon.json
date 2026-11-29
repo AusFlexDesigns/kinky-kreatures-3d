@@ -1,5 +1,6 @@
 {
  "model": "zilla",
+ "character": "assets/kreatures/zilla.svg",
  "shortName": "Zilla",
  "eyebrow": "DRAGON · MADE TO ORDER",
  "hook": "A thick, chubby underworld dragon – soft and squishy, with scaled balls and a filling build.",

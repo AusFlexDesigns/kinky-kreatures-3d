@@ -216,7 +216,7 @@ const CSS = `
 .kkp-eyebrow{font:700 12px/1.3 Montserrat,Arial,sans-serif;letter-spacing:2px;color:var(--lav)}
 .kkp h1{font-size:56px;font-weight:900;line-height:1;letter-spacing:1px;text-transform:uppercase}
 .kkp h1 .kkp-h1sub{display:block;margin-top:8px;font-size:20px;font-weight:600;letter-spacing:0;text-transform:none;color:#D9CFF2}
-.kkp-char{position:absolute;top:-6px;right:-8px;width:150px;height:auto;pointer-events:none}
+.kkp-char{position:absolute;top:-4px;right:-6px;width:140px;height:130px;object-fit:contain;object-position:right top;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
 .kkp-price{font:800 36px/1.1 Montserrat,Arial,sans-serif}.kkp-price small{font-size:16px;font-weight:600;color:var(--soft2)}
 .kkp-price s{font-size:20px;color:var(--soft2);font-weight:600;margin-left:8px}
 .kkp-pay{font-size:14px;color:var(--soft2);margin-top:4px}
@@ -443,7 +443,7 @@ const CSS = `
   .kkp-stage{height:440px;border-radius:18px;margin:0 -16px;border-left:0;border-right:0;border-radius:0}
   .kkp-buy{position:static;grid-row:auto;padding:0;background:none;border:0;gap:18px}
   .kkp-title{padding-right:104px;min-height:0}
-  .kkp-char{width:96px;top:-8px;right:0}
+  .kkp-char{width:96px;height:96px;top:-6px;right:0}
   .kkp h1{font-size:44px}.kkp h1 .kkp-h1sub{font-size:17px}
   .kkp-price{font-size:30px}
   .kkp-chip{min-height:48px;padding:8px 4px}.kkp-chip b{font-size:12px;letter-spacing:.6px}.kkp-chip span{display:none}
@@ -498,7 +498,7 @@ const CSS = `
   .kkp-ar-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kkp-ar-go{font-size:12px;padding:0 12px;white-space:nowrap}
   .kkp h1{font-size:38px}
-  .kkp-title{padding-right:88px}.kkp-char{width:84px}
+  .kkp-title{padding-right:88px}.kkp-char{width:84px;height:84px}
   .kkp-chips{gap:6px}
   .kkp-trust{grid-template-columns:minmax(0,1fr)}
 }

@@ -1,5 +1,6 @@
 {
  "model": "saddleback",
+ "character": "assets/kreatures/saddleback.svg",
  "shortName": "Saddleback",
  "eyebrow": "KATERPILLAR GRINDER · MADE TO ORDER",
  "hook": "A grinding pad textured like a caterpillar, with a suction cup base and two bullet zones.",
