@@ -277,6 +277,11 @@ class KKHome extends HTMLElement {
     this._subDone = (ok) => { clearTimeout(this._subTimer); const thx = this.querySelector('#thx'); const btn = this.querySelector('#news button');
       if (btn) btn.disabled = false; if (thx) { thx.textContent = ok ? "Thanks – you're on the list!" : "Sorry, we couldn't sign you up just now. Please try again in a minute."; thx.hidden = false; } };
     try { runPage(BASE, hooks); } catch (e) { console.warn('[kk-home] page script failed', e); }
+    // Arriving from another page with #faq, #see-it etc.: the sections only exist once this element has drawn, so scroll here.
+    if (/^#[a-z][\w-]*$/i.test(location.hash) && window.self === window.top) {
+      const t = this.querySelector(location.hash);
+      if (t) setTimeout(() => { const y = t.getBoundingClientRect().top + window.scrollY - 110; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 900);
+    }
     // prices in the visitor's currency (and US duty for the US), worked out from the AUD shelf price
     const localise = () => this.querySelectorAll('[data-aud]').forEach((el) => { const lp = localPrice(Number(el.dataset.aud)); el.textContent = formatMoney(lp.value, lp.cur, { cents: !lp.converted }) + (lp.converted ? ' ' + lp.cur : ''); });
     window.__kkLocalise = localise; localise(); this._offP = onPricing(localise);

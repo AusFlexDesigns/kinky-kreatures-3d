@@ -125,7 +125,7 @@ class KKCare extends HTMLElement {
 </div></section>
 <section class="band" style="padding-top:0" aria-label="Questions"><div class="wrap"><div class="cta">
   <div><h2>Got a question?</h2><p>Check our FAQ or get in touch – we’re happy to help you look after your Kreature.</p></div>
-  <div class="acts"><a class="btn" href="/kreatures-home#faq">Read the FAQ</a><a class="btn ghost" href="/contact-us">Contact us</a></div>
+  <div class="acts"><a class="btn" href="/#faq">Read the FAQ</a><a class="btn ghost" href="/contact-us">Contact us</a></div>
 </div></div></section>
 </div>`;
     addLd('kk-care-ld', {
@@ -152,18 +152,19 @@ kk-gift{display:block}
 #TPASection_m206t43t{--kkline:rgba(159,125,232,.45)}
 #TPASection_m206t43t [data-hook="Headline.headline"]{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif!important;font-weight:900!important;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05!important}
 #TPASection_m206t43t [data-hook="ProductPrice.productPrice"]{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;color:#C9B4FF!important}
-#TPASection_m206t43t [data-hook="ProductDescription.description"]{font-family:Assistant,Arial,sans-serif!important;font-weight:400!important;color:#C8BFDB!important}
-#TPASection_m206t43t [data-hook="ProductImageDataHook.image"]{border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(136,88,237,.35);border:2px solid var(--kkline)}
+#TPASection_m206t43t [data-hook="ProductDescription.description"],#TPASection_m206t43t [data-hook="ProductDescription.description"] *{font-family:Assistant,Arial,sans-serif!important;font-weight:400!important;color:#C8BFDB!important}
+#TPASection_m206t43t [data-hook="ProductImageDataHook.image"] img{border-radius:22px;box-shadow:0 20px 60px rgba(136,88,237,.3)}
 #TPASection_m206t43t legend,#TPASection_m206t43t label{font-family:Montserrat,Arial,sans-serif!important;font-weight:700!important;font-size:12px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#C9B4FF!important}
 #TPASection_m206t43t [data-hook="box-selection-option"]{border-radius:999px!important;border:1.5px solid var(--kkline)!important;background:transparent!important;font-family:Montserrat,Arial,sans-serif!important;font-weight:700!important;transition:background .15s,border-color .15s}
 #TPASection_m206t43t [data-hook="box-selection-option"]:hover{border-color:#C9B4FF!important}
 #TPASection_m206t43t [data-hook="box-selection-option-wrapper"]:has(input:checked) [data-hook="box-selection-option"]{background:#8858ED!important;border-color:#8858ED!important;color:#fff!important}
-#TPASection_m206t43t input:not([type=radio]),#TPASection_m206t43t textarea,#TPASection_m206t43t [data-hook="dropdown-base"],#TPASection_m206t43t [data-hook="rise-gift-card-quantity-counter"]{border-radius:12px!important;background:#0F0A1C!important;border-color:var(--kkline)!important;color:#fff!important}
-#TPASection_m206t43t [data-hook="text-field-root"]>div,#TPASection_m206t43t [data-hook="core-input-root"]{border-radius:12px!important}
+#TPASection_m206t43t div[data-hook="rise-gift-card-recipient-email-field"],#TPASection_m206t43t div[data-hook="rise-gift-card-recipient-name-field"],#TPASection_m206t43t [data-hook="rise-gift-card-message-text-area"] div:has(>textarea),#TPASection_m206t43t div[data-hook="date-input"],#TPASection_m206t43t [data-hook="dropdown-base"],#TPASection_m206t43t div:has(>div>[data-hook="core-input-root"]){border:1.5px solid var(--kkline)!important;border-radius:12px!important;background:#0F0A1C!important;overflow:hidden}
+#TPASection_m206t43t input:not([type=radio]),#TPASection_m206t43t textarea{background:transparent!important;color:#fff!important;font-family:Assistant,Arial,sans-serif!important;font-size:16px!important}
+#TPASection_m206t43t [data-hook="dropdown-base"] *,#TPASection_m206t43t [data-hook="counter-minus-button"],#TPASection_m206t43t [data-hook="counter-plus-button"]{color:#fff!important}
 #TPASection_m206t43t [data-hook="rise-gift-card-buy-button"]{border-radius:999px!important;background:#8858ED!important;border:0!important;color:#fff!important;min-height:54px!important;font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;font-size:15px!important;letter-spacing:.06em!important;text-transform:uppercase!important;transition:background .15s,transform .15s}
 #TPASection_m206t43t [data-hook="rise-gift-card-buy-button"]:hover{background:#9a6cff!important;transform:translateY(-2px)}
 #TPASection_m206t43t [data-hook="rise-gift-card-buy-button"] *{color:#fff!important}
-#TPASection_m206t43t [data-hook="rise-gift-card-expiration"]{color:#6BE39A!important;font-weight:600}
+#TPASection_m206t43t [data-hook="rise-gift-card-expiration"],#TPASection_m206t43t [data-hook="rise-gift-card-expiration"] *{color:#6BE39A!important;font-weight:600}
 `;
 
 class KKGift extends HTMLElement {
