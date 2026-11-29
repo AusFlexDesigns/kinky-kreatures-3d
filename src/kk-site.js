@@ -64,6 +64,7 @@ kk-cart-note .kkcn{display:flex;gap:12px;align-items:flex-start;padding:12px 16p
 kk-cart-note .kkcn svg{flex:none;width:22px;height:22px;color:#C9B4FF;margin-top:1px}
 kk-cart-note .kkcn b{color:#fff}kk-cart-note .kkcn .big{font:800 15px/1.3 Montserrat,Arial,sans-serif;color:#fff;display:block;margin-bottom:2px}
 kk-cart-note .kkcn .us{color:#FF9CC8;font-weight:600}
+kk-cart-note[compact]{display:block}kk-cart-note[compact] .kkcn{border-radius:0;border-width:0 0 1px;padding:14px 18px;font-size:13px;min-height:100%;box-sizing:border-box}kk-cart-note[compact] .kkcn .big{font-size:14px}
 @media (max-width:760px){kk-cart-note .kkcn{font-size:12.5px;padding:10px 12px;gap:9px}kk-cart-note .kkcn .big{font-size:13px}kk-cart-note .kkcn svg{width:18px;height:18px}}`;
 const AUD = (v) => 'A$' + Number(v).toFixed(2);
 class KKCartNote extends HTMLElement {
