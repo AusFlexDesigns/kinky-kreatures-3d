@@ -5,7 +5,7 @@
 // Headings and intro text for each section are normal Wix text (read by search engines); these blocks are the interactive parts.
 // Drawn in the light DOM. Optional attribute us-pricing (JSON) from the page code shows US prices with duty for US visitors.
 import { currentCountry, onCountry, isUs, usPrice, onPricing, localPrice, formatMoney } from './ship-to.js';
-import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
+import { PAGE_CSS, PAGE_HTML, FAQ_LD, runPage } from './home-page.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 import qrcode from 'qrcode-generator';
 
@@ -246,6 +246,8 @@ class KKHome extends HTMLElement {
     if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS + '\n/* the home page has its own reviews section; hide the review app\'s extra home-page carousel (it also adds a second H1) */\n.fera-widget-targetSection--home.fera-testimonialCarousel-widget{display:none!important}'; document.head.appendChild(st); }
     this.innerHTML = PAGE_HTML.split('__BASE__').join(BASE).split('__MODELS__').join(MODELS);
     this.id = 'top';
+    // FAQ structured data for search engines and AI answers
+    if (!document.getElementById('kk-faq-ld')) { const ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'kk-faq-ld'; ld.textContent = FAQ_LD; document.head.appendChild(ld); }
     // an image that fails to load (a CDN hiccup) gets one retry, so the size chart doesn't show a broken outline
     if (!this._retry) { this._retry = true; this.addEventListener('error', (e) => { const i = e.target; if (i && i.tagName === 'IMG' && !i.dataset.retried) { i.dataset.retried = '1'; const src = i.getAttribute('src'); setTimeout(() => { i.src = src + (src.includes('?') ? '&' : '?') + 'retry=1'; }, 700); } }, true); }
     // placeholder links in the sample → real pages

@@ -112,7 +112,9 @@ BENTO = {'b-cock-knots': '50feb9_3eba8b8c0e8340df90f1c4a1340b7726~mv2.jpg', 'b-c
          'b-tiamat': '50feb9_950053525fb34c11a565df0cca2cb818~mv2.jpg', 'b-sole': '50feb9_cf07f121ad804ab98281b1f949d86213~mv2.jpg',
          'b-soda': '50feb9_b37214ffafd2475e915e9703dccbede0~mv2.jpg'}
 # Tiamat: cropped in on the toy so it fills more of the card, sitting right of the text (William, 29 Nov).
-BENTO['b-tiamat'] = BENTO['b-tiamat'] + '/v1/crop/x_1532,y_110,w_1266,h_800'
+BENTO['b-tiamat'] = BENTO['b-tiamat'] + '/v1/crop/x_1823,y_110,w_1266,h_800'
+# Sole & Duo Sole: feet moved right of the title (William, 29 Nov)
+BENTO['b-sole'] = BENTO['b-sole'] + '/v1/crop/x_1763,y_0,w_2554,h_1613'
 for name, mid in BENTO.items():
     url = WIX.format(mid, name, *SIZE[name])
     if '/v1/crop/' in mid: url = url.replace('/v1/fill/', '/fill/')
@@ -219,6 +221,42 @@ scoped += ('\n' + P + ' .arstage{display:flex;align-items:center;justify-content
 VAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>'
 main, n = re.subn(r'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M9 7V4h6v3"/></svg>(<b>Discreet</b>)', VAN + r'\1', main); assert n == 1, 'discreet icon'
 
+# 10. FAQ (William, 29 Nov): many more questions in topic tabs, all in the page for search and AI answers, plus FAQ structured data.
+import html as _html, sys as _sys
+_sys.path.insert(0, 'tools'); from faq import FAQ
+tabs = ''.join(f'<button type="button" data-fcat="{k}" aria-pressed="{str(i == 0).lower()}">{_html.escape(t)}</button>' for i, (k, t, _) in enumerate(FAQ))
+items = ''.join(f'<details data-fcat="{k}"{"" if i == 0 else " hidden"}{" open" if (i == 0 and j == 0) else ""}><summary>{_html.escape(q)}</summary><p>{ans}</p></details>'
+                for i, (k, t, qa) in enumerate(FAQ) for j, (q, ans) in enumerate(qa))
+main, n = re.subn(r'(<h2 id="hf">Questions, answered</h2>\s*<p class="lede">.*?</p>)\s*</div>\s*<div>.*?</div>\s*</div>\s*</section>',
+                  lambda m: m.group(1) + '<div class="ftabs" id="fTabs" role="group" aria-label="FAQ topics">' + tabs + '</div></div><div id="fList">' + items + '</div></div></section>',
+                  main, flags=re.S); assert n == 1, 'FAQ block'
+script += r"""
+// ---- FAQ topic tabs ----
+(() => {
+  const tabs = document.getElementById('fTabs'), list = document.getElementById('fList'); if (!tabs || !list) return;
+  tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-fcat]'); if (!b) return;
+    tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let first = true;
+    list.querySelectorAll('details').forEach((d) => { const on = d.dataset.fcat === b.dataset.fcat; d.hidden = !on; d.open = on && first; if (on) first = false; });
+  });
+})();
+"""
+scoped += ('\n' + P + ' .ftabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}'
+    + P + ' .ftabs button{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:#fff;font:800 12px/1 var(--h);letter-spacing:1px;text-transform:uppercase;cursor:pointer}'
+    + P + ' .ftabs button:hover{border-color:#fff}' + P + ' .ftabs button[aria-pressed="true"]{background:#fff;color:#0B0614;border-color:#fff}'
+    + P + ' details p a{color:var(--lav);font-weight:700}'
+    + '@media (max-width:760px){' + P + ' .ftabs{flex-wrap:nowrap;overflow-x:auto;margin:18px -20px 0;padding:0 20px 4px;scrollbar-width:none}' + P + ' .ftabs::-webkit-scrollbar{display:none}' + P + ' .ftabs button{flex:none;height:36px;font-size:11px;padding:0 13px}}')
+FAQ_LD = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+    {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub(r'<[^>]+>', '', ans)}} for _, _, qa in FAQ for q, ans in qa]}
+
+# 11. AR section: point to the product page for other sizes (William, 29 Nov)
+main, n = re.subn(r'(<p class="artip">.*?</p>)', r'\1<p class="artip">To view <span id="arName2">Kraken</span> in other sizes, open <a id="arPage" href="https://www.kinkykreatures.au/product-page/kraken-the-tentacle">its product page →</a></p>', main, flags=re.S); assert n == 1, 'artip'
+script = script.replace("$('arWhat').textContent = cur[1];", "$('arWhat').textContent = cur[1]; $('arName2').textContent = cur[1]; $('arPage').href = SHOP + cur[4];")
+script = script.replace("$('arDims').textContent = cm ? `${cm} cm long` : '';", "$('arDims').textContent = cm ? `${s.label ? s.label + ' · ' : ''}${cm} cm long` : '';")
+assert "$('arPage').href" in script and 's.label ?' in script, 'AR size text'
+scoped += '\n' + P + ' .artip a{color:var(--lav);font-weight:700}' + P + ' .artip+.artip{margin-top:4px}'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
@@ -231,6 +269,7 @@ assert not re.search(r'["`](img|sil)/', script), 'unreplaced path in script'
 out = '// GENERATED by tools/home_from_sample.py from design/home-sample.html - edit the sample, then re-run.\n'
 out += 'export const PAGE_CSS = ' + json.dumps(scoped) + ';\n'
 out += 'export const PAGE_HTML = ' + json.dumps(main) + ';\n'
+out += 'export const FAQ_LD = ' + json.dumps(json.dumps(FAQ_LD, ensure_ascii=False)) + ';\n'
 out += 'export function runPage(__B, __hooks) {\n' + script + '\n}\n'
 open('src/home-page.gen.js', 'w', encoding='utf-8').write(out)
 print(len(scoped), len(main), len(script))
