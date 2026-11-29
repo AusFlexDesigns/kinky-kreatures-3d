@@ -265,6 +265,9 @@ scoped += ('\n@media (max-width:980px){' + P + ' .hero .wrap{display:flex;flex-d
 # 13. Cock Knots card on narrow screens: show more of the right side of the photo, so the next knot is in view (William, 29 Nov).
 scoped += '\n' + P + ' .t-knots>img.bg{object-position:72% 70%}'
 
+# 14. Phones only: Tiamat photo shifted right, Sole photo shifted left (William, 29 Nov).
+scoped += '\n@media (max-width:760px){' + P + ' .t-tiamat>img.bg{object-position:28% 50%}' + P + ' .t-sole>img.bg{object-position:82% 50%}}'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
