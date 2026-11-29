@@ -40,6 +40,8 @@ def scope(css):
     return '\n'.join(out)
 
 css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+# phone tweaks William asked for: smaller FAQ questions and answers
+css += '\n@media (max-width:760px){summary{font-size:14px;padding:13px 2px;gap:12px}summary::after{width:26px;height:26px;font-size:16px}details p{font-size:14px;margin:0 2px 14px}}'
 scoped = scope(css) + '\n' + P + '{display:block;width:100%;position:relative}\n' + P + ' [id]{scroll-margin-top:110px}\n'
 
 # ---- changes William asked for after approving the sample ----
