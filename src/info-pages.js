@@ -148,6 +148,10 @@ kk-gift{display:block}
 .kki .gsteps .ico{width:44px;height:44px;padding:10px;border-radius:14px}
 .kki .gcur{margin:18px 0 0;font-size:15px;color:var(--lav)}
 @media (max-width:820px){.kki .gsteps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.kki.gift .top .wrap{padding-block:36px 28px}.kki.gift .lede{font-size:16px;margin-top:12px}.kki .gsteps{gap:8px;margin-top:20px}.kki .gsteps li{padding:12px 14px 12px 12px;gap:12px;align-items:center}.kki .gsteps .ico{width:36px;height:36px;padding:8px;border-radius:11px}.kki .gsteps b{font-size:13.5px;margin:0}.kki .gsteps span{font-size:14px}
+  #TPASection_m206t43t [data-hook="ProductPageAppDataHook.root"]{padding-left:16px!important;padding-right:16px!important;box-sizing:border-box}
+  #TPASection_m206t43t [data-hook="Headline.headline"]{font-size:30px!important}}
+#TPASection_m206t43t [data-hook="ProductImageDataHook.image"],#TPASection_m206t43t [data-hook="ProductImageDataHook.image"] *{border:0!important;background:transparent!important;outline:0!important}
 /* Wix Gift Card widget below the intro, in the site style */
 #TPASection_m206t43t{--kkline:rgba(159,125,232,.45)}
 #TPASection_m206t43t [data-hook="Headline.headline"]{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif!important;font-weight:900!important;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05!important}
