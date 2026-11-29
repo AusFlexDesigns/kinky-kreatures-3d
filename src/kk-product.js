@@ -1008,8 +1008,17 @@ class KKProductPage extends HTMLElement {
     if (colBox) {
       const input = $(colBox, '[data-coltext]');
       input.addEventListener('input', () => { this._colourText = input.value; this._colUpdate(); });
-      input.addEventListener('focus', () => this._picker(true));
-      input.addEventListener('click', () => this._picker(true));
+      if (isPhone()) {
+        // phones: the first tap opens the colour picker without the keyboard; tapping the box again (picker open) lets you type
+        input.readOnly = true; input.setAttribute('inputmode', 'none');
+        input.addEventListener('click', () => {
+          if (!this._pickerOpen) { this._picker(true); input.blur(); return; }
+          if (input.readOnly) { input.readOnly = false; input.removeAttribute('inputmode'); input.blur(); input.focus(); }
+        });
+      } else {
+        input.addEventListener('focus', () => this._picker(true));
+        input.addEventListener('click', () => this._picker(true));
+      }
       if (!isPhone()) {
         colBox.addEventListener('mouseenter', () => this._picker(true));
         colBox.addEventListener('mouseleave', () => { if (document.activeElement !== input) this._picker(false); });
@@ -1306,7 +1315,8 @@ class KKProductPage extends HTMLElement {
   _picker(open) {
     const pk = $(this._rootEl, '.kkp-picker'); if (!pk) return;
     this._pickerOpen = open; pk.hidden = !open;
-    $(this._rootEl, '[data-coltext]').setAttribute('aria-expanded', String(open));
+    const inp = $(this._rootEl, '[data-coltext]'); inp.setAttribute('aria-expanded', String(open));
+    if (!open && isPhone()) { inp.readOnly = true; inp.setAttribute('inputmode', 'none'); }
   }
 
   // cart
