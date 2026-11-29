@@ -587,7 +587,14 @@ float kkF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a 
     const d = narrow * Math.max((h * (labels ? 0.78 : 0.66)) / t, ((r + 0.03 + extra) * 1.3) / (t * cam.aspect));
     // starting angle: the model's manifest can turn it ("view": {"azimuth": degrees, 0 = straight on, + = from the right})
     const az = ((this._manifest && this._manifest.view && this._manifest.view.azimuth != null) ? this._manifest.view.azimuth : 30.2) * Math.PI / 180;
-    cam.position.set(d * 0.995 * Math.sin(az), h * 0.62, d * 0.995 * Math.cos(az)); this._controls.update(); this._dirty = true;
+    const el = this._manifest && this._manifest.view && this._manifest.view.elevation;
+    if (el != null) {   // looking down from above ("elevation": degrees above level, 90 = straight down)
+      const e = Math.min(89.5, el) * Math.PI / 180, tgt = this._controls.target;
+      tgt.set(0, h * 0.5, 0);
+      const across = Math.max(s.x, s.z), dd = narrow * Math.max(((across * 0.62) / t) / Math.min(1, cam.aspect), (h * 0.66) / t) + h * 0.5;
+      cam.position.set(tgt.x + dd * Math.cos(e) * Math.sin(az), tgt.y + dd * Math.sin(e), tgt.z + dd * Math.cos(e) * Math.cos(az));
+    } else cam.position.set(d * 0.995 * Math.sin(az), h * 0.62, d * 0.995 * Math.cos(az));
+    this._controls.update(); this._dirty = true;
   }
 
   _viewBase() {
