@@ -295,8 +295,10 @@ kk-blog{display:block}
 [data-hook="post-page-root"] [data-hook="recent-posts"] h2,[data-hook="post-page-root"] [data-hook="recent-posts"] h2 *{font-family:Montserrat,Arial,sans-serif!important;font-weight:900!important;text-transform:uppercase;letter-spacing:.02em!important}
 [data-hook="post-page-root"] [data-hook="recent-post-list-item"]{border-radius:18px!important;overflow:hidden!important;border:1.5px solid var(--kkl)!important;background:#0F0A1C!important}
 [data-hook="post-page-root"] [data-hook="recent-post__title"],[data-hook="post-page-root"] [data-hook="recent-post__title"] *{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;color:#fff!important}
-/* phones: Wix's own purple "Blog" bar is replaced by the intro band; cards get a dark photo overlay instead of the white wash */
-[data-hook="feed-page-root"] .app-mobile > div > div:first-child:has(> .blog-button-background-color),[data-hook="feed-page-root"] .app-mobile > div > div:first-child:has(.blog-button-background-color):not(:has([data-hook="post-list"])){display:none!important}
+/* phones: Wix's purple Blog/Post bar in the site style; cards get a dark photo overlay instead of the white wash */
+:is([data-hook="feed-page-root"],[data-hook="post-page-root"]) .app-mobile > div > div > div.blog-button-background-color{background:#0F0A1C!important;border-bottom:1px solid rgba(159,125,232,.3)}
+:is([data-hook="feed-page-root"],[data-hook="post-page-root"]) .app-mobile > div > div > div.blog-button-background-color p{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;font-size:13px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#C9B4FF!important}
+:is([data-hook="feed-page-root"],[data-hook="post-page-root"]) .app-mobile > div > div > div.blog-button-background-color svg{color:#C9B4FF!important;fill:currentColor}
 [data-hook="feed-page-root"] .app-mobile [data-hook="post-list-item"]{border-radius:18px!important;overflow:hidden!important;outline:1.5px solid var(--kkl);outline-offset:-1.5px;margin-bottom:6px}
 [data-hook="feed-page-root"] .app-mobile .post-list-item-wrapper{background:linear-gradient(180deg,rgba(10,6,20,.25),rgba(10,6,20,.85))!important}
 @media (max-width:640px){[data-hook="feed-page-root"] [data-hook="item-container"],[data-hook="post-page-root"] article[data-hook="post"]{border-radius:18px!important}}
