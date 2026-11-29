@@ -136,11 +136,7 @@ class KKCare extends HTMLElement {
   <div class="acts"><a class="btn" href="/#faq">Read the FAQ</a><a class="btn ghost" href="/contact-us">Contact us</a></div>
 </div></div></section>
 </div>`;
-    addLd('kk-care-ld', {
-      '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to care for a silicone toy',
-      description: 'Cleaning, drying, disinfecting, lube and storage guide for Kinky Kreatures platinum silicone toys.',
-      step: CARE.map(([, t, d]) => ({ '@type': 'HowToStep', name: t, text: d })),
-    });
+    // HowTo structured data is added server-side by the Toy Care page code (velo/pages/toy-care.js).
   }
 }
 if (!customElements.get('kk-care')) customElements.define('kk-care', KKCare);
