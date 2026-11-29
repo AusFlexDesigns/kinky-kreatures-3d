@@ -550,7 +550,8 @@ float kkF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a 
     const s = this._size3, h = s.y, rad = Math.max(s.x, s.z) / 2, W = Math.round(px * 0.7), H = px;
     const cam = new PerspectiveCamera(22, W / H, 0.01, 20), t = Math.tan((cam.fov * Math.PI) / 360);
     const d = Math.max((h * 0.62) / t, (rad * 1.3) / (t * cam.aspect));
-    const dir = new Vector3(0.38, 0.32, 1).normalize();
+    const v = this._manifest && this._manifest.view, saz = (v && v.azimuth != null ? v.azimuth : 20.8) * Math.PI / 180;
+    const dir = new Vector3(Math.sin(saz) * 1.07, 0.32, Math.cos(saz) * 1.07).normalize();
     cam.position.set(dir.x * d, h * 0.5 + dir.y * d, dir.z * d); cam.lookAt(0, h * 0.5, 0); cam.updateProjectionMatrix();
     const hide = [this._ground, this._extras, this._gauge, this._cap, this._cutGroup].filter(Boolean), was = hide.map((o) => o.visible);
     const plane = this._cutPlane.constant; this._cutPlane.constant = 10;
