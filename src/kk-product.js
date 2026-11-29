@@ -14,6 +14,8 @@ const BASE = /\/dist\/kk-product(\.min)?\.js(\?.*)?$/.test(SCRIPT_SRC)
 const VIEWER_SRC = BASE + 'dist/kk-viewer.js';
 // 3D web files are served from their own repository on GitHub Pages (too big for jsDelivr's 50 MB limit)
 const MODELS = 'https://ausflexdesigns.github.io/kinky-kreatures-models/models/';
+const CHART_IDS = ['50feb9_7c9beadf61744817a82ca079c887e20c', '50feb9_ffaea2b3db184b6691efdd462b70edc4'];
+const CHART_DEFAULT = 'https://static.wixstatic.com/media/50feb9_7c9beadf61744817a82ca079c887e20c~mv2.jpg';
 const AU_MADE = BASE + 'assets/australian-made.webp'; // official Australian Made logo with a white keyline
 
 // ---------- small helpers ----------
@@ -218,6 +220,8 @@ const CSS = `
 .kkp-pk-two .kkp-sw{grid-template-columns:repeat(5,minmax(0,1fr))}
 .kkp-pk-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
 .kkp-pk-foot p{font-size:12px;color:var(--soft2)}
+.kkp-pk-note{font-size:12px;color:var(--soft2);margin-top:8px}
+.kkp-chartbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(136,88,237,.14);color:var(--text);font:700 14px/1 inherit;cursor:pointer}.kkp-chartbtn:hover{background:rgba(136,88,237,.28)}.kkp-chartbtn svg{width:18px;height:18px;flex:none}
 .kkp-primary{height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--btn);font:800 13px/1 Montserrat,Arial,sans-serif;letter-spacing:1px}
 .kkp-cart{display:flex;flex-direction:column;gap:8px}
 .kkp-cartrow{display:flex;gap:10px;align-items:stretch}
@@ -567,7 +571,11 @@ class KKProductPage extends HTMLElement {
       const d = m.choices.find((c) => c.name.toLowerCase() === String((x.default || {})[m.name] || '').toLowerCase());
       this._modSel[m.key] = (d || m.choices[0]).key;
     }
-    this._media = (p.media || []).filter((m) => m.url);
+    // The colour chart is shown from a button in the colour picker, not in the photo gallery
+    const isChart = (m) => CHART_IDS.some((id) => m.url.includes(id)) || /glitter[ _-]*board|colou?r[ _-]*(chart|picker|board)/i.test(m.file || '') || /^select colou?r$/i.test((m.alt || '').trim());
+    const all = (p.media || []).filter((m) => m.url);
+    this._chart = all.find(isChart) || { url: CHART_DEFAULT };
+    this._media = all.filter((m) => !isChart(m));
   }
   _match(sel) {
     return this._variants.find((v) => this._opts.every((o) => !sel[o.id] || v.choices[o.id] === sel[o.id]));
@@ -839,7 +847,8 @@ class KKProductPage extends HTMLElement {
         <div class="kkp-pk-head"><p>PICK UP TO ${this._colourMax} COLOURS</p><div style="display:flex;gap:8px;align-items:center"><span class="kkp-count" data-colpill></span><button type="button" class="kkp-ghost" data-colclear>Clear</button></div></div>
         ${grp(solid[0], solid[1])}${grp(glitter[0], glitter[1])}
         <div class="kkp-pk-two"><div style="display:flex;flex-direction:column;gap:8px">${grp(fluo[0], fluo[1])}</div><div style="display:flex;flex-direction:column;gap:8px">${grp(uv[0], uv[1])}</div></div>
-        <div class="kkp-pk-foot"><p>Colours shift once mixed into silicone, so the chart is a guide only.</p><button type="button" class="kkp-primary" data-coldone>DONE</button></div>
+        <div class="kkp-pk-foot"><button type="button" class="kkp-chartbtn" data-colchart>${icon('palette')}View full colour chart</button><button type="button" class="kkp-primary" data-coldone>DONE</button></div>
+        <p class="kkp-pk-note">Colours shift once mixed into silicone, so the chart is a guide only.</p>
       </div>
     </div>`;
   }
@@ -865,6 +874,7 @@ class KKProductPage extends HTMLElement {
       if (t.hasAttribute('data-ar')) return this._ar();
       if (t.dataset.col) return this._toggleColour(t.dataset.col);
       if (t.hasAttribute('data-colclear')) { this._setColourText(''); return; }
+      if (t.hasAttribute('data-colchart')) { this._reopenPicker = true; this._lightbox(0, [{ url: this._chart.url, alt: 'Kinky Kreatures colour chart', cap: 'Colour chart' }], 'Colour chart'); return; }
       if (t.hasAttribute('data-coldone')) { this._picker(false); return; }
     });
     const colBox = $(r, '[data-colours]');
@@ -1064,6 +1074,7 @@ class KKProductPage extends HTMLElement {
     if (!this._ov) return;
     this._ov.remove(); this._ov = null; document.documentElement.style.overflow = this._ovOverflow || '';
     if (this._ovBack && this._ovBack.focus) this._ovBack.focus();
+    if (this._reopenPicker) { this._reopenPicker = false; this._picker(true); }
   }
 
   // colours
