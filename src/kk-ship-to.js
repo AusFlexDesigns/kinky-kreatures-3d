@@ -6,7 +6,7 @@
 import { currentCountry, onCountry, ensureCountry, openPicker, countryName } from './ship-to.js';
 
 const CSS = `
-kk-ship-to{display:inline-flex;align-items:center;height:100%}
+kk-ship-to{display:inline-flex;align-items:center}
 .kkst-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;cursor:pointer;font:600 13px/1 Montserrat,Arial,sans-serif;white-space:nowrap;
   background:rgba(136,88,237,.16);color:#E4DDF3;border:1px solid rgba(159,125,232,.45)}
 .kkst-chip b{font-weight:800;color:#fff}

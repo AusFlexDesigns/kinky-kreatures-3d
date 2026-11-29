@@ -16,7 +16,7 @@
       <button type="button">CONTINUE</button>
       <small>You can change this any time from the top of the page.</small>
     </div>`;let n=s.querySelector("select");n.value=t||"AU",t||S().then(r=>{n.dataset.touched||(n.value=r)}),n.addEventListener("change",()=>{n.dataset.touched="1"});let h=()=>{y(n.value),s.remove(),document.removeEventListener("keydown",f),window.__kkShipToOpen=null,e(n.value)},f=r=>{r.key==="Escape"&&h()};s.querySelector("button").addEventListener("click",h),document.addEventListener("keydown",f),document.body.appendChild(s),setTimeout(()=>n.focus(),50)})),window.__kkShipToOpen}function C(){let e=a();return e?Promise.resolve(e):u()}var w=`
-kk-ship-to{display:inline-flex;align-items:center;height:100%}
+kk-ship-to{display:inline-flex;align-items:center}
 .kkst-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;cursor:pointer;font:600 13px/1 Montserrat,Arial,sans-serif;white-space:nowrap;
   background:rgba(136,88,237,.16);color:#E4DDF3;border:1px solid rgba(159,125,232,.45)}
 .kkst-chip b{font-weight:800;color:#fff}
