@@ -126,13 +126,14 @@ function photo(m) {
     const img = m.image || {};
     const alt = m.altText || img.altText || '';
     let src = typeof img === 'string' ? img : (img.url || img.id || '');
-    let w = img.width, h = img.height;
+    let w = img.width, h = img.height, file = img.filename || '';
     if (src.startsWith('wix:image://v1/')) {
         const rest = src.slice('wix:image://v1/'.length);
         const q = /originWidth=(\d+)&originHeight=(\d+)/.exec(rest);
         if (q) { w = w || Number(q[1]); h = h || Number(q[2]); }
+        try { file = file || decodeURIComponent((rest.split('#')[0].split('/')[1]) || ''); } catch (e) { /* odd file name: not needed */ }
         src = rest.split('/')[0];
     }
     if (src && !/^https?:/.test(src)) src = 'https://static.wixstatic.com/media/' + src;
-    return { url: src, w, h, alt };
+    return { url: src, w, h, alt, file };
 }

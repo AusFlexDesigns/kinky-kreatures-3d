@@ -435,7 +435,7 @@ const CSS = `
 .kkp-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .kkp-lb figure img{max-width:min(1000px,calc(100vw - 180px));max-height:68vh;border-radius:16px;display:block}
 .kkp-lb figcaption{font-size:14px;color:#D9CFF2}
-.kkp-lb-nav{flex:0 0 auto;width:52px;height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(6,5,6,.5);display:flex;align-items:center;justify-content:center}
+.kkp-lb-nav[hidden]{display:none}.kkp-lb-nav{flex:0 0 auto;width:52px;height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(6,5,6,.5);display:flex;align-items:center;justify-content:center}
 .kkp-thumbs{display:flex;gap:8px;max-width:calc(100vw - 48px);overflow-x:auto;padding:4px}
 .kkp-thumbs button{flex:0 0 60px;height:60px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.55;background:#120A22}
 .kkp-thumbs button[aria-current="true"]{border-color:#fff;opacity:1}
