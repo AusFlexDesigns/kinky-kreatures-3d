@@ -262,7 +262,7 @@ const CSS = `
 .kkp-ar{margin-top:28px;border-radius:24px;padding:36px 44px;background:radial-gradient(circle at 88% 15%,rgba(159,125,232,.55) 0%,rgba(159,125,232,0) 45%),linear-gradient(115deg,#4B23A1 0%,#23104A 58%,#120A22 100%);border:1px solid rgba(201,180,255,.45);display:flex;align-items:center;gap:40px;flex-wrap:wrap}
 .kkp-phone{position:relative;width:132px;height:236px;flex:0 0 auto;border-radius:26px;border:3px solid #fff;background:linear-gradient(180deg,#3A2A55 0%,#2A1E3F 62%,#5B4A6E 62%,#4A3C5C 100%);overflow:hidden}
 .kkp-phone:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:6px;border-radius:999px;background:#0B0614}
-.kkp-phone img{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);width:auto}
+.kkp-phone img{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);width:108px;height:124px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 .kkp-phone i{position:absolute;left:22px;right:22px;top:150px;height:28px;border:2px dashed rgba(255,255,255,.7);border-radius:50%}
 .kkp-phone b{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:800 10px/1 Montserrat,Arial,sans-serif;letter-spacing:1px}
 .kkp-ar-copy{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
@@ -681,7 +681,7 @@ class KKProductPage extends HTMLElement {
   </section>` : ''}
 
   ${this._has3D ? `<section class="kkp-ar" aria-labelledby="kkp-ar">
-    <div class="kkp-phone" aria-hidden="true">${x.lineupImage ? `<img data-arimg src="${esc(BASE + x.lineupImage)}" alt="">` : ''}<i></i><b data-arlen></b></div>
+    <div class="kkp-phone" aria-hidden="true"><img data-arimg alt="" hidden><i></i><b data-arlen></b></div>
     <div class="kkp-ar-copy">
       <p class="kkp-eyebrow">AUGMENTED REALITY</p>
       <h2 id="kkp-ar">See it at real size, in your room</h2>
@@ -891,6 +891,15 @@ class KKProductPage extends HTMLElement {
       colBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this._picker(false); input.focus(); } });
     }
     const viewer = $(r, 'kk-toy-viewer'); this._viewer = viewer;
+    // AR phone mock-up: a picture of the toy now in the viewer, so it always matches the chosen design and size
+    if (viewer) viewer.addEventListener('kk-size', () => {
+      clearTimeout(this._snapT);
+      this._snapT = setTimeout(() => {
+        const img = $(r, '[data-arimg]'); if (!img || !viewer.snapshot) return;
+        const url = viewer.snapshot(); if (!url) return;
+        img.src = url; img.hidden = false;
+      }, 120);
+    });
     this._touchHints();
     this._galUpdate();
     window.addEventListener('resize', () => this._galUpdate());

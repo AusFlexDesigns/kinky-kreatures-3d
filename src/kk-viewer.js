@@ -309,7 +309,7 @@ class KKToyViewer extends HTMLElement {
     Object.assign(key.shadow.camera, { left: -0.4, right: 0.4, top: 0.4, bottom: -0.4, near: 0.1, far: 3 });
     key.shadow.bias = -0.0005; scene.add(key);
     const ground = new Mesh(new PlaneGeometry(4, 4), new ShadowMaterial({ opacity: 0.3 }));
-    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground); this._ground = ground;
 
     this._toy = new Group(); this._extras = new Group(); this._cutGroup = new Group();
     scene.add(this._toy, this._extras, this._cutGroup);
@@ -542,6 +542,37 @@ float kkF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a 
     mat.userData.kk.kkMix.value = c2 ? 1 : 0;
     if (c2) mat.userData.kk.kkC2.value.set(c2);
     this._dirty = true;
+  }
+
+  // A still picture of the toy now on show, cut out on a transparent background (PNG data URL), e.g. for the AR phone mock-up.
+  snapshot(px = 420) {
+    const r = this._renderer; if (!r || !this._toy || !this._toy.children.length) return null;
+    const s = this._size3, h = s.y, rad = Math.max(s.x, s.z) / 2, W = Math.round(px * 0.7), H = px;
+    const cam = new PerspectiveCamera(22, W / H, 0.01, 20), t = Math.tan((cam.fov * Math.PI) / 360);
+    const d = Math.max((h * 0.62) / t, (rad * 1.3) / (t * cam.aspect));
+    const dir = new Vector3(0.38, 0.32, 1).normalize();
+    cam.position.set(dir.x * d, h * 0.5 + dir.y * d, dir.z * d); cam.lookAt(0, h * 0.5, 0); cam.updateProjectionMatrix();
+    const hide = [this._ground, this._extras, this._gauge, this._cap, this._cutGroup].filter(Boolean), was = hide.map((o) => o.visible);
+    const plane = this._cutPlane.constant; this._cutPlane.constant = 10;
+    hide.forEach((o) => { o.visible = false; });
+    const pr = r.getPixelRatio(), size = r.getSize(new Vector2());
+    let url = null;
+    try {
+      r.setPixelRatio(1); r.setSize(W, H, false); r.render(this._scene, cam);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); g.drawImage(r.domElement, 0, 0);
+      const px2 = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px2[(y * W + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= 0) {
+        const o = document.createElement('canvas'); o.width = x1 - x0 + 3; o.height = y1 - y0 + 3;
+        o.getContext('2d').drawImage(c, x0 - 1, y0 - 1, o.width, o.height, 0, 0, o.width, o.height);
+        url = o.toDataURL('image/png');
+      }
+    } finally {
+      hide.forEach((o, i) => { o.visible = was[i]; }); this._cutPlane.constant = plane;
+      r.setPixelRatio(pr); r.setSize(size.x, size.y, false); r.render(this._scene, this._camera); this._dirty = true;
+    }
+    return url;
   }
 
   _frame() {
