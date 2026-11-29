@@ -160,5 +160,17 @@
    "tipCm": 8.8
   }
  ],
- "sizeNote": "Measured from our 3D models. Use the diameter ring in the 3D viewer to check the width at any point, or see it at true size in your room with AR."
+ "sizeNote": "Measured from our 3D models. Use the diameter ring in the 3D viewer to check the width at any point, or see it at true size in your room with AR.",
+ "fitGuide": {
+  "title": "Which fit?",
+  "standard": {
+   "label": "Standard",
+   "range": "3.0 – 4.5 cm"
+  },
+  "well": {
+   "label": "Well endowed",
+   "range": "4.0 – 6.0 cm"
+  },
+  "html": "<p>Our two fits are sized by <strong>diameter</strong> – the measurement straight across the width of the penis.</p><p><strong>Standard</strong> fits 3.0 – 4.5 cm across. <strong>Well Endowed</strong> fits 4.0 – 6.0 cm across.</p><p>Easier to measure around? Wrap a piece of string around the shaft, measure the string and divide by 3.14 to get the diameter.</p>"
+ }
 }

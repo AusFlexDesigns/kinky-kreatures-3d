@@ -2,12 +2,12 @@
 <style>body{margin:0;background:#060506;color:#fff;font-family:Arial}header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0F0A1C}</style>
 <script src="/dist/kk-ship-to.js"></script><script src="/dist/kk-product.js"></script></head><body>
 <header><b>KINKY KREATURES</b><kk-ship-to></kk-ship-to></header>
-<kk-product-page id="p" slug="kraken-the-tentacle"></kk-product-page>
+<script>document.write('<kk-product-page id="p" slug="'+(new URLSearchParams(location.search).get('slug')||'kraken-the-tentacle')+'"></kk-product-page>')</script>
 <script>
 window.evts=[];
 document.querySelector('kk-ship-to').addEventListener('kk-ship-to',e=>evts.push(['hdr',e.detail.country]));
 const p=document.getElementById('p');
 p.addEventListener('kk-ship-to',e=>evts.push(['prod',e.detail.country]));
 p.addEventListener('kk-add-to-cart',e=>evts.push(['add',e.detail.country,e.detail.variantId]));
-fetch('/test/kraken-product.json').then(r=>r.text()).then(t=>{p.setAttribute('us-pricing',JSON.stringify({dutyRate:.125,extraRate:0,perItemAud:0,roundTo:.01}));p.setAttribute('product',t);document.querySelector('kk-ship-to').setAttribute('listening','1');});
+fetch('/test/'+(new URLSearchParams(location.search).get('p')||'kraken')+'-product.json').then(r=>r.text()).then(t=>{p.setAttribute('us-pricing',JSON.stringify({dutyRate:.125,extraRate:0,perItemAud:0,roundTo:.01}));p.setAttribute('product',t);document.querySelector('kk-ship-to').setAttribute('listening','1');});
 </script></body></html>

@@ -16,6 +16,36 @@ const VIEWER_SRC = BASE + 'dist/kk-viewer.js';
 const MODELS = 'https://ausflexdesigns.github.io/kinky-kreatures-models/models/';
 const CHART_IDS = ['50feb9_7c9beadf61744817a82ca079c887e20c', '50feb9_ffaea2b3db184b6691efdd462b70edc4'];
 const CHART_DEFAULT = 'https://static.wixstatic.com/media/50feb9_7c9beadf61744817a82ca079c887e20c~mv2.jpg';
+// "Which fit?" — standard vs well endowed, measured by diameter (straight across the shaft)
+function fitGuide(g) {
+  const st = g.standard || {}, wl = g.well || {};
+  return `<section class="kkp-sec kkp-fg" id="kkp-fitguide" aria-labelledby="kkp-fgh">
+    <div><h2 id="kkp-fgh">${esc(g.title || 'Which fit?')}</h2>${cleanHTML(g.html || '')}</div>
+    <div class="kkp-fg-art"><svg data-fitsvg data-on="" viewBox="0 0 640 440" role="img" aria-label="${esc(`${st.label || 'Standard'} fit ${st.range || ''}, ${wl.label || 'Well endowed'} fit ${wl.range || ''}, measured by diameter across the width of the penis`)}">
+      <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M282 150 C258 150 256 124 260 100 C266 62 296 44 320 44 C344 44 374 62 380 100 C384 124 382 150 358 150"/>
+        <path d="M320 46 V68"/>
+        <path d="M282 150 V300 M358 150 V300"/>
+        <path d="M282 300 C232 300 210 330 212 362 C214 398 246 414 276 408 C298 404 312 394 320 382 C328 394 342 404 364 408 C394 414 426 398 428 362 C430 330 408 300 358 300"/>
+      </g>
+      <g stroke="#FFD84D" stroke-width="3" fill="none" stroke-linecap="round"><path d="M290 226 H350" stroke-dasharray="6 6"/><path d="M290 214 V238 M350 214 V238"/></g>
+      <text x="320" y="262" text-anchor="middle" fill="#FFD84D" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="15" letter-spacing="1">⌀ DIAMETER</text>
+      <g class="side std" font-family="Montserrat,Arial,sans-serif" font-weight="900" fill="#fff">
+        <path class="hl" d="M214 196 L246 226 L214 256" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <text class="hl" x="196" y="166" text-anchor="end" font-size="21" letter-spacing="1" stroke="none">${esc((st.label || 'Standard').toUpperCase())}</text>
+        <text class="hl" x="196" y="190" text-anchor="end" font-size="21" letter-spacing="1" stroke="none">FIT</text>
+        <text class="hl" x="196" y="236" text-anchor="end" font-size="25" stroke="none">${esc(st.range || '')}</text>
+      </g>
+      <g class="side well" font-family="Montserrat,Arial,sans-serif" font-weight="900" fill="#fff">
+        <path class="hl" d="M426 196 L394 226 L426 256" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <text class="hl" x="444" y="142" font-size="21" letter-spacing="1" stroke="none">${esc((wl.label || 'Well endowed').toUpperCase().split(' ')[0])}</text>
+        <text class="hl" x="444" y="166" font-size="21" letter-spacing="1" stroke="none">${esc((wl.label || 'Well endowed').toUpperCase().split(' ').slice(1).join(' '))}</text>
+        <text class="hl" x="444" y="190" font-size="21" letter-spacing="1" stroke="none">FIT</text>
+        <text class="hl" x="444" y="236" font-size="25" stroke="none">${esc(wl.range || '')}</text>
+      </g>
+    </svg></div>
+  </section>`;
+}
 const AU_MADE = BASE + 'assets/australian-made.webp'; // official Australian Made logo with a white keyline
 
 // ---------- small helpers ----------
@@ -279,6 +309,15 @@ const CSS = `
 .kkp-qrbox{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
 .kkp-qr{width:150px;height:150px;border-radius:16px;background:#fff;padding:10px}.kkp-qr svg{width:100%;height:100%;display:block}
 .kkp-qrbox p{max-width:170px;text-align:center;font-size:13px;color:var(--text)}
+.kkp-fitlink{margin-left:auto;font-size:12px;font-weight:700;color:var(--lav);text-decoration:underline;text-underline-offset:3px;letter-spacing:0;text-transform:none}
+.kkp-fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
+.kkp-fg h2{margin-bottom:10px}.kkp-fg p{color:var(--soft);margin:0 0 10px}.kkp-fg p strong{color:var(--text)}
+.kkp-fg-art{background:radial-gradient(circle at 30% 20%,rgba(255,79,163,.22),transparent 55%),radial-gradient(circle at 80% 85%,rgba(136,88,237,.35),transparent 60%),#150c26;border:1px solid var(--line);border-radius:20px;padding:10px}
+.kkp-fg-art svg{display:block;width:100%;height:auto}
+.kkp-fg-art .side{transition:opacity .25s}
+.kkp-fg-art [data-on="standard"] .well,.kkp-fg-art [data-on="well"] .std{opacity:.38}
+.kkp-fg-art [data-on="standard"] .std text.hl,.kkp-fg-art [data-on="well"] .well text.hl{fill:#FF9CC8}.kkp-fg-art [data-on="standard"] .std path.hl,.kkp-fg-art [data-on="well"] .well path.hl{stroke:#FF9CC8}
+@media (max-width:820px){.kkp-fg{grid-template-columns:minmax(0,1fr)}}
 .kkp-cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px}
 .kkp-cards .kkp-card h2{font-size:20px;font-weight:900;text-transform:uppercase}
 .kkp-dets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
@@ -679,6 +718,7 @@ class KKProductPage extends HTMLElement {
       </table></div>
     </div>
   </section>` : ''}
+  ${x.fitGuide ? fitGuide(x.fitGuide) : ''}
 
   ${this._has3D ? `<section class="kkp-ar" aria-labelledby="kkp-ar">
     <div class="kkp-phone" aria-hidden="true"><img data-arimg alt="" hidden><i></i><b data-arlen></b></div>
@@ -830,7 +870,7 @@ class KKProductPage extends HTMLElement {
     if (o.choices.length < 2) return o.choices[0] ? `<p class="kkp-fixed">${esc(this._optLabel(o))}: ${esc(o.choices[0].name)}</p>` : '';
     const wide = o.choices.some((c) => (this._chip(o, c).label || '').length > 9) || o.choices.length > 4;
     const cols = wide ? 2 : Math.min(o.choices.length, 4);
-    return `<fieldset class="kkp-opt"><legend><span>${esc(this._optLabel(o))}</span>${o === this._sizeOpt ? '<span data-dims></span>' : ''}</legend>
+    return `<fieldset class="kkp-opt"><legend><span>${esc(this._optLabel(o))}</span>${o === this._sizeOpt ? '<span data-dims></span>' : ''}${o === this._baseOpt && this._x.fitGuide ? '<a href="#kkp-fitguide" class="kkp-fitlink" data-tofit>Which fit?</a>' : ''}</legend>
       <div class="kkp-chips" style="--cols:${cols}">${o.choices.map((c) => { const ch = this._chip(o, c); return `<button class="kkp-chip${wide ? ' wide' : ''}" data-o="${esc(o.id)}" data-c="${esc(c.id)}" aria-pressed="false"><b>${esc(ch.label)}</b>${ch.sub ? `<span>${esc(ch.sub)}</span>` : ''}</button>`; }).join('')}</div></fieldset>`;
   }
 
@@ -858,6 +898,7 @@ class KKProductPage extends HTMLElement {
     const r = this._rootEl;
     r.addEventListener('click', (e) => {
       const a = e.target.closest('a');
+      if (a && a.hasAttribute('data-tofit')) { e.preventDefault(); const sec = $(r, '#kkp-fitguide'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (a && a.hasAttribute('data-torev')) { e.preventDefault(); const sec = $(r, '#kkp-reviews'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const t = e.target.closest('button'); if (!t || !r.contains(t)) return;
       if (t.dataset.o && t.dataset.c) return this._pick(t.dataset.o, t.dataset.c);
@@ -970,6 +1011,9 @@ class KKProductPage extends HTMLElement {
     const sum = $(r, '[data-summary]'); if (sum) sum.textContent = [this._x.shortName || '', ...parts].filter(Boolean).join(' · ');
     const add = $(r, '[data-add]');
     if (add && !this._adding) { add.textContent = v ? `ADD TO CART · ${money(v.formatted)}` : 'UNAVAILABLE'; add.disabled = !v || v.inStock === false; if (v && v.inStock === false) add.textContent = 'OUT OF STOCK'; }
+    // fit diagram: light up the chosen fit
+    const fg = $(r, '[data-fitsvg]');
+    if (fg && this._baseOpt) { const c = this._choice(this._baseOpt), vb = c && ((this._x.viewer || {}).bases || {})[c.name]; fg.setAttribute('data-on', vb || ''); }
     // AR labels + viewer
     if (this._has3D) {
       const sl = sc ? this._chip(this._sizeOpt, sc).label : '', bl = bc ? this._chip(this._baseOpt, bc).label : '';
