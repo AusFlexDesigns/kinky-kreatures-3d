@@ -241,7 +241,8 @@ class KKHome extends HTMLElement {
       if (t.includes('vote')) a.href = LINKS.vote; else if (t.includes('affiliate')) a.href = LINKS.affiliate;
     });
     // break out of Wix's 980 px column to the full window width
-    const fit = () => { const vw = document.documentElement.clientWidth; this.style.width = vw + 'px'; this.style.marginLeft = '0px';
+    const inEditor = window.self !== window.top; // Wix editor runs custom elements in their own iframe
+    const fit = () => { if (inEditor) return; const vw = document.documentElement.clientWidth; this.style.width = vw + 'px'; this.style.marginLeft = '0px';
       const left = this.getBoundingClientRect().left; this.style.marginLeft = (-left) + 'px'; };
     fit(); window.addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement);
     // Wix gives the element's box and its section a fixed minimum height (whatever the editor measured);

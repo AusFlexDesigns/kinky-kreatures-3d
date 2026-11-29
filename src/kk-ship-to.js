@@ -32,7 +32,9 @@ class KKShipTo extends HTMLElement {
     }
     this._render();
     if (!this._off) this._off = onCountry(() => { this._render(); this._tell(); });
-    ensureCountry();
+    this.style.minHeight = '0px';
+    // In the Wix editor each custom element runs in its own small iframe; don't pop the country picker there.
+    if (window.self === window.top) ensureCountry();
   }
   disconnectedCallback() { if (this._off) this._off(); this._off = null; }
   attributeChangedCallback(name, o, n) { if (name === 'listening' && n) this._tell(); }

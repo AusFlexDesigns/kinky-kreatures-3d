@@ -24,6 +24,8 @@ function injectStyle() {
 
 // Wix places custom elements in its 980 px grid; stretch to the full window width and let the Wix box size to the content.
 function fullWidth(el) {
+  el.style.minHeight = '0px';
+  if (window.self !== window.top) return; // Wix editor sandbox: keep the element's own box
   const fit = () => { const vw = document.documentElement.clientWidth; el.style.width = vw + 'px'; el.style.marginLeft = '0px';
     el.style.marginLeft = (-el.getBoundingClientRect().left) + 'px'; };
   const unpin = () => { el.style.minHeight = '0px'; let n = el.parentElement;
