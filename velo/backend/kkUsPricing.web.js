@@ -93,3 +93,12 @@ export const subscribeNewsletter = webMethod(Permissions.Anyone, async (email) =
         return { ok: false, reason: 'error', detail: String((err && (err.message || err.details && JSON.stringify(err.details))) || err).slice(0, 400) };
     }
 });
+
+// Cart page: the cart subtotal in AUD, for the "your cart is in AUD" note (kk-cart-note).
+export const getCartSubtotal = webMethod(Permissions.Anyone, async () => {
+    const c = await myCart();
+    if (!c) return { aud: 0 };
+    let a = Number(c.subtotal && c.subtotal.amount);
+    if (!(a >= 0)) a = (c.lineItems || []).reduce((t, li) => t + Number((li.price && li.price.amount) || 0) * (li.quantity || 1), 0);
+    return { aud: a };
+});
