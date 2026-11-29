@@ -130,6 +130,7 @@ const ICON = {
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   truck: '<rect x="2" y="7" width="12" height="10" rx="1"/><path d="M14 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
   box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/>',
   palette: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
   star: '<path fill="currentColor" stroke="none" d="M12 2.6l2.85 6.05 6.6.83-4.86 4.57 1.25 6.55L12 17.36 6.16 20.6l1.25-6.55L2.55 9.48l6.6-.83z"/>',
   bases: '<rect x="3" y="15" width="18" height="5" rx="2"/><path d="M8 15V6a4 4 0 0 1 8 0v9"/>',
@@ -334,6 +335,7 @@ const CSS = `
 .kkp-vid-txt h3{font-size:20px;font-weight:900;margin:4px 0 8px}.kkp-vid-txt p{color:var(--soft);margin:0 0 10px}
 .kkp-vid-yt{display:inline-block;margin-top:4px;font-weight:700;color:var(--lav)}
 @media (max-width:820px){.kkp-vid{grid-template-columns:minmax(0,1fr)}}
+.kkp-notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,156,200,.35);background:rgba(255,79,163,.08);font-size:13px;line-height:1.45;color:var(--text);margin:4px 0 10px}.kkp-notice svg{flex:none;margin-top:1px;color:var(--pink)}.kkp-notice p{margin:0}
 .kkp-fitlink{margin-left:auto;font-size:12px;font-weight:700;color:var(--lav);text-decoration:underline;text-underline-offset:3px;letter-spacing:0;text-transform:none}
 .kkp-fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
 .kkp-fg h2{margin-bottom:10px}.kkp-fg p{color:var(--soft);margin:0 0 10px}.kkp-fg p strong{color:var(--text)}
@@ -713,6 +715,7 @@ class KKProductPage extends HTMLElement {
       ${this._colourMod ? this._colourHTML() : ''}
       ${this._otherMods.map((m, i) => `<div class="kkp-col"><div class="kkp-col-head"><label for="kkp-mod${i}">${esc(m.title || m.name)}</label></div><div class="kkp-field"><input id="kkp-mod${i}" data-mod="${esc(m.key)}" maxlength="${m.max || 500}" autocomplete="off"></div></div>`).join('')}
       <div class="kkp-cart">
+        ${x.notice ? `<div class="kkp-notice" role="note">${icon('info', 18)}<div>${cleanHTML(x.notice)}</div></div>` : ''}
         <p class="kkp-hint" data-summary></p>
         <div class="kkp-cartrow">
           <div class="kkp-qty"><button data-qty="-1" aria-label="Decrease quantity">−</button><output aria-live="polite" data-qtyv>1</output><button data-qty="1" aria-label="Increase quantity">+</button></div>
