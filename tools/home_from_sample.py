@@ -208,7 +208,7 @@ scoped += ('\n' + P + ' .arstage{display:flex;align-items:center;justify-content
     + P + ' .arsel{margin-top:22px;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(6,5,6,.38);border:1px solid rgba(255,255,255,.18)}'
     + P + ' .arsel p{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:13px;color:#D9CFF2;margin:0}'
     + P + ' .arsel strong{font:900 16px/1.2 var(--h);letter-spacing:1px;color:#fff;text-transform:uppercase}'
-    + P + ' .archips{display:flex;flex-wrap:wrap;gap:6px;max-height:166px;overflow-y:auto;padding:2px 4px 2px 0;scrollbar-width:thin;scrollbar-color:#8858ED transparent}'
+    + P + ' .archips{display:flex;flex-wrap:wrap;gap:6px;max-height:166px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 4px 2px 0;scrollbar-width:thin;scrollbar-color:#8858ED transparent}'
     + P + ' .archips button{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:800 12px/1 var(--h);letter-spacing:1px;text-transform:uppercase;cursor:pointer}'
     + P + ' .archips button:hover{border-color:#fff}' + P + ' .archips button[aria-pressed="true"]{background:#fff;color:#0B0614;border-color:#fff}'
     + P + ' .argo{margin-top:16px;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;border-radius:999px;border:0;background:#fff;color:#0B0614;font:800 14px/1 var(--h);letter-spacing:1px;text-transform:uppercase;cursor:pointer}'
