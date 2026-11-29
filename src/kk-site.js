@@ -26,7 +26,7 @@ function injectStyle() {
 function fullWidth(el) {
   const fit = () => { const vw = document.documentElement.clientWidth; el.style.width = vw + 'px'; el.style.marginLeft = '0px';
     el.style.marginLeft = (-el.getBoundingClientRect().left) + 'px'; };
-  const unpin = () => { let n = el.parentElement;
+  const unpin = () => { el.style.minHeight = '0px'; let n = el.parentElement;
     for (let i = 0; n && i < 1; i++, n = n.parentElement) { if (/^(BODY|HTML|HEADER|FOOTER)$/.test(n.tagName) || /^SITE_(HEADER|FOOTER)$/.test(n.id)) break; n.style.minHeight = '0px'; } };
   fit(); unpin(); window.addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement); setTimeout(() => { fit(); unpin(); }, 1200);
 }

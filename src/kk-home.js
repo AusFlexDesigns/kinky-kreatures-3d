@@ -246,7 +246,7 @@ class KKHome extends HTMLElement {
     fit(); window.addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement);
     // Wix gives the element's box and its section a fixed minimum height (whatever the editor measured);
     // let them shrink to the page's real height so there's no empty band before the footer.
-    const unpin = () => { let n = this.parentElement;
+    const unpin = () => { this.style.minHeight = '0px'; let n = this.parentElement;
       for (let i = 0; n && i < 8; i++, n = n.parentElement) { if (/^(BODY|HTML|MAIN)$/.test(n.tagName) || n.id === 'PAGES_CONTAINER' || n.id === 'SITE_PAGES') break;
         n.style.minHeight = '0px'; if (n.tagName === 'SECTION') { n.style.height = 'auto'; break; } } };
     unpin(); setTimeout(unpin, 1500);
