@@ -487,7 +487,8 @@ const CSS = `
   .kkp-lu b{font-size:10px;letter-spacing:.5px;height:28px}.kkp-lu-row:before{bottom:28px}
   .kkp table{font-size:14px}.kkp th,.kkp td{padding:9px 8px}
   .kkp-ar{padding:18px;gap:14px;border-radius:18px}
-  .kkp-phone,.kkp-qrbox{display:none}
+  .kkp-qrbox{display:none}
+  .kkp-phone{margin:2px auto 0}
   .kkp-ar-copy h2{font-size:21px}
   .kkp-ar-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .kkp-ar-chips button{padding:0 4px}
@@ -499,7 +500,8 @@ const CSS = `
   .kkp th,.kkp td{padding:8px 5px;font-size:13px}.kkp td small{font-size:11.5px}
   .kkp .kkp-up{display:none}
   .kkp-ar-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kkp-ar-go{font-size:12px;padding:0 12px;white-space:nowrap}
+  .kkp-ar-go{font-size:12px;height:auto;min-height:52px;padding:12px 16px;line-height:1.25;white-space:normal;text-align:center}
+  .kkp-ar-copy h2{font-size:19px}
   .kkp-in{font-size:14.5px;line-height:1.5}
   .kkp h1{font-size:32px}
   .kkp h1 .kkp-h1sub{font-size:16px;margin-top:6px}
