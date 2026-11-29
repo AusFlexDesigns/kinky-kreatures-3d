@@ -262,6 +262,9 @@ scoped += ('\n@media (max-width:980px){' + P + ' .hero .wrap{display:flex;flex-d
            + P + ' .hero .wrap>div:first-child{display:contents}' + P + ' .hero .stagebox{order:1;margin-top:28px;width:100%}'
            + P + ' .hero .proof,' + P + ' .hero .trust{order:2}' + P + ' .hero .proof{margin-top:26px}}')
 
+# 13. Cock Knots card on narrow screens: show more of the right side of the photo, so the next knot is in view (William, 29 Nov).
+scoped += '\n' + P + ' .t-knots>img.bg{object-position:72% 70%}'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
