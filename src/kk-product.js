@@ -1055,6 +1055,7 @@ class KKProductPage extends HTMLElement {
       const fmt = (n) => money('$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
       const now = us ? fmt(usPrice(v.price, this._usp)) : money(v.formatted);
       const was = v.compareAt && v.compareAt > v.price ? (us ? fmt(usPrice(v.compareAt, this._usp)) : money(v.compareAtFormatted)) : '';
+      this._nowLabel = now;
       price.innerHTML = `${esc(now)}${was ? `<s>${esc(was)}</s>` : ''} <small>${esc(this._p.currency || '')}</small>`;
       pay.textContent = `or 4 interest-free payments of ${now.replace(/[\d.,]+/, (n) => (Number(n.replace(/,/g, '')) / 4).toFixed(2))} with Afterpay or PayPal`;
     } else { price.textContent = 'Unavailable'; pay.textContent = ''; }
@@ -1076,7 +1077,7 @@ class KKProductPage extends HTMLElement {
     this._fitChar();
     const sum = $(r, '[data-summary]'); if (sum) sum.textContent = [this._x.shortName || '', ...parts].filter(Boolean).join(' · ');
     const add = $(r, '[data-add]');
-    if (add && !this._adding) { add.textContent = v ? `ADD TO CART · ${money(v.formatted)}` : 'UNAVAILABLE'; add.disabled = !v || v.inStock === false; if (v && v.inStock === false) add.textContent = 'OUT OF STOCK'; }
+    if (add && !this._adding) { add.textContent = v ? `ADD TO CART · ${this._nowLabel || money(v.formatted)}` : 'UNAVAILABLE'; add.disabled = !v || v.inStock === false; if (v && v.inStock === false) add.textContent = 'OUT OF STOCK'; }
     // fit diagram: light up the chosen fit
     const fg = $(r, '[data-fitsvg]');
     if (fg && this._baseOpt) { const c = this._choice(this._baseOpt), vb = c && ((this._x.viewer || {}).bases || {})[c.name]; fg.setAttribute('data-on', vb || ''); }

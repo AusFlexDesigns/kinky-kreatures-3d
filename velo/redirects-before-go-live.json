@@ -1,0 +1,33 @@
+{
+ "_note": "Redirects on kinkykreatures.au before go-live (29 Nov 2026) that pointed at the old info pages. They were retargeted straight to the shop product pages so visitors and Google take one hop, not two. Restore from here if ever needed.",
+ "retargeted": [
+  {"id": "4ea7c9ce-82d7-4098-b9da-acc3475ba83f", "from": "/dragon", "to": "/zilla-the-dragon"},
+  {"id": "2d1e819e-5c1d-4310-b969-c73fdfbdd1ed", "from": "/copy-of-horned-devil-the-katerpillar", "to": "/tentacle-grinder-glove"},
+  {"id": "dd8bd3e4-69a8-410f-be4e-3de88b3f4acd", "from": "/unicorn", "to": "/krescent-the-unicorn"},
+  {"id": "95233bd0-9368-4202-8b1e-b0fe67ee1e9c", "from": "/horneddevil-katerpillare", "to": "/horned-devil-katerpillar"},
+  {"id": "0bc52d81-af5d-4ba6-bc7b-3a7be266556f", "from": "/copy-of-saddleback-the-katerpillar", "to": "/horneddevil-katerpillare"},
+  {"id": "914c78bf-43f8-44c8-90bb-2d96ac4d85b7", "from": "/copy-of-giga-the-cut-dragon", "to": "/slime-monster-knot", "source": "PAGE_SLUG_RENAME"}
+ ],
+ "info_pages_moved": {
+  "/the-black-lotus-masturbator": "/info-old-the-black-lotus-masturbator",
+  "/slime-monster-knot": "/info-old-slime-monster-knot",
+  "/kaio-the-wolf": "/info-old-kaio-the-wolf",
+  "/kristal-dragon-egg": "/info-old-kristal-dragon-egg",
+  "/tentacle-grinder-glove": "/info-old-tentacle-grinder-glove",
+  "/zilla-the-dragon": "/info-old-zilla-the-dragon",
+  "/dragon-sheath-dildo-wearable": "/info-old-dragon-sheath-dildo-wearable",
+  "/draco-the-lava-dragon": "/info-old-draco-the-lava-dragon",
+  "/krescent-the-unicorn": "/info-old-krescent-the-unicorn",
+  "/tiamat-dragon-goddess-masturbator": "/info-old-tiamat-dragon-goddess-masturbator",
+  "/cyber-tech-adult-toys": "/info-old-cyber-tech-adult-toys",
+  "/giga-the-cut-dragon": "/info-old-giga-the-cut-dragon",
+  "/kraken-the-tentacle": "/info-old-kraken-the-tentacle",
+  "/cock-knots-wearables": "/info-old-cock-knots-wearables",
+  "/horned-devil-katerpillar": "/info-old-horned-devil-katerpillar",
+  "/saddleback-katerpillar": "/info-old-saddleback-katerpillar",
+  "/cola-monster-can": "/info-old-cola-monster-can",
+  "/octo-butt-plug": "/info-old-octo-butt-plug",
+  "/tentacle-vibe-wrap": "/info-old-tentacle-vibe-wrap",
+  "/kaden-the-dragon-tail": "/info-old-kaden-the-dragon-tail"
+ }
+}
