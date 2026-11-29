@@ -34,7 +34,13 @@ function fullWidth(el) {
 }
 
 class KKStrip extends HTMLElement {
-  connectedCallback() { if (this._done) return; this._done = true; injectStyle(); this.innerHTML = STRIP_HTML; fullWidth(this); }
+  connectedCallback() {
+    if (this._done) return; this._done = true; injectStyle(); this.innerHTML = STRIP_HTML; fullWidth(this);
+    // On phones the bar shows one message at a time, rotating, so it stays one line.
+    const items = [...this.querySelectorAll('.strip span')]; let i = 0;
+    const show = () => items.forEach((el, k) => el.classList.toggle('on', k === i));
+    show(); setInterval(() => { i = (i + 1) % items.length; show(); }, 4000);
+  }
 }
 class KKFooter extends HTMLElement {
   connectedCallback() {
