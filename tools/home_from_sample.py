@@ -271,6 +271,9 @@ scoped += '\n@media (max-width:760px){' + P + ' .t-tiamat>img.bg{object-position
 # 15. Phones: colour chart straight, not tilted (William, 29 Nov).
 scoped += '\n@media (max-width:760px){' + P + ' .chart{transform:none}}'
 
+# 16. "Spin every Kreature in 3D" button under Pour it your way removed (William, 29 Nov).
+main, n = re.subn(r'\s*<div class="cta"><a class="btn" href="#top">Spin every Kreature in 3D</a></div>', '', main); assert n == 1, 'spin button'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
