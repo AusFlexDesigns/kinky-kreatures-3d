@@ -335,6 +335,16 @@ const CSS = `
 .kkp-vid-txt h3{font-size:20px;font-weight:900;margin:4px 0 8px}.kkp-vid-txt p{color:var(--soft);margin:0 0 10px}
 .kkp-vid-yt{display:inline-block;margin-top:4px;font-weight:700;color:var(--lav)}
 @media (max-width:820px){.kkp-vid{grid-template-columns:minmax(0,1fr)}}
+.kkp-dzslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px}
+.kkp-dzslot{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.28);background:transparent;color:var(--muted,#B9A9D6);font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;text-align:center}
+.kkp-dzslot.on{border:1px solid var(--pink,#FF5FA2);background:rgba(255,79,163,.12);color:#fff;cursor:pointer}
+.kkp-dzslot.on:hover i{color:var(--pink,#FF5FA2)}.kkp-dzslot i{font-style:normal;font-size:16px;opacity:.8}
+.kkp-dzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.kkp-dz{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.14));background:rgba(255,255,255,.03);color:var(--text,#fff);font-family:inherit;font-weight:600;font-size:11.5px;line-height:1.2;text-align:center;cursor:pointer}
+.kkp-dz:hover{border-color:rgba(255,255,255,.4)}.kkp-dz[aria-pressed=true]{border-color:var(--pink,#FF5FA2);background:rgba(255,79,163,.1)}
+.kkp-dz.full{opacity:.45}.kkp-dz img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:#120A22}
+.kkp-dz b{position:absolute;top:4px;right:4px;min-width:20px;padding:2px 5px;border-radius:999px;background:var(--pink,#FF5FA2);color:#fff;font-size:11px;line-height:16px}.kkp-dz b:empty{display:none}
+.kkp-dzflash{animation:kkp-dzf .6s 2}@keyframes kkp-dzf{50%{color:var(--pink,#FF5FA2)}}
 .kkp-notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,156,200,.35);background:rgba(255,79,163,.08);font-size:13px;line-height:1.45;color:var(--text);margin:4px 0 10px}.kkp-notice svg{flex:none;margin-top:1px;color:var(--pink)}.kkp-notice p{margin:0}
 .kkp-fitlink{margin-left:auto;font-size:12px;font-weight:700;color:var(--lav);text-decoration:underline;text-underline-offset:3px;letter-spacing:0;text-transform:none}
 .kkp-fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
@@ -627,9 +637,13 @@ class KKProductPage extends HTMLElement {
     if (start) for (const o of this._opts) if (!sel[o.id] && start.choices[o.id]) sel[o.id] = start.choices[o.id];
     for (const o of this._opts) if (!sel[o.id] && o.choices[0]) sel[o.id] = o.choices[0].id;
     this._sel = sel; this._qty = 1; this._g = 0; this._colourText = '';
-    this._colourMod = (p.modifiers || []).find((m) => m.type === 'FREE_TEXT' && (!x.colours || !x.colours.modifier || (m.title || m.name || '').toLowerCase().includes(x.colours.modifier.toLowerCase())));
+    // Design packs (e.g. underwear 3-pack): the shopper picks a printed design for each item; written to that text field
+    const dz = x.designs;
+    this._designMod = dz ? ((p.modifiers || []).find((m) => m.type === 'FREE_TEXT' && (!dz.modifier || (m.title || m.name || '').toLowerCase().includes(dz.modifier.toLowerCase()))) || null) : null;
+    this._designs = this._designMod ? Array(dz.count || 3).fill(null) : [];
+    this._colourMod = this._designMod || x.colours === false ? null : (p.modifiers || []).find((m) => m.type === 'FREE_TEXT' && (!x.colours || !x.colours.modifier || (m.title || m.name || '').toLowerCase().includes(x.colours.modifier.toLowerCase())));
     this._colourMax = (x.colours && x.colours.max) || 2;
-    this._otherMods = (p.modifiers || []).filter((m) => m !== this._colourMod && m.type === 'FREE_TEXT');
+    this._otherMods = (p.modifiers || []).filter((m) => m !== this._colourMod && m !== this._designMod && m.type === 'FREE_TEXT');
     // choice modifiers (e.g. DENSITY on single-variant listings): not part of the variant, sent to the cart by key
     this._choiceMods = (p.modifiers || []).filter((m) => m.type === 'TEXT_CHOICES' && (m.choices || []).length);
     this._modSel = {};
@@ -713,6 +727,7 @@ class KKProductPage extends HTMLElement {
       ${this._opts.map((o) => this._optHTML(o)).join('')}
       ${this._choiceMods.map((m) => this._modHTML(m)).join('')}
       ${this._colourMod ? this._colourHTML() : ''}
+      ${this._designMod ? this._designHTML() : ''}
       ${this._otherMods.map((m, i) => `<div class="kkp-col"><div class="kkp-col-head"><label for="kkp-mod${i}">${esc(m.title || m.name)}</label></div><div class="kkp-field"><input id="kkp-mod${i}" data-mod="${esc(m.key)}" maxlength="${m.max || 500}" autocomplete="off"></div></div>`).join('')}
       <div class="kkp-cart">
         ${x.notice ? `<div class="kkp-notice" role="note">${icon('info', 18)}<div>${cleanHTML(x.notice)}</div></div>` : ''}
@@ -773,7 +788,7 @@ class KKProductPage extends HTMLElement {
     root.classList.toggle('kkp-touch', isPhone());
     this._fitWidth();
     this._bind();
-    this._update();
+    if (this._designMod) this._designUpdate(); else this._update();
     if (this._rev) this._revRender(false);
     if (this._has3D) loadViewer().catch((e) => console.warn('[kk-product-page] viewer failed', e));
   }
@@ -951,6 +966,8 @@ class KKProductPage extends HTMLElement {
       if (t.dataset.gal) { this._g += Number(t.dataset.gal); return this._galUpdate(); }
       if (t.hasAttribute('data-ar')) return this._ar();
       if (t.dataset.col) return this._toggleColour(t.dataset.col);
+      if (t.dataset.design) return this._pickDesign(t.dataset.design);
+      if (t.dataset.dslot) { this._designs[Number(t.dataset.dslot)] = null; return this._designUpdate(); }
       if (t.hasAttribute('data-colclear')) { this._setColourText(''); return; }
       if (t.hasAttribute('data-colchart')) { this._reopenPicker = true; this._lightbox(0, [{ url: this._chart.url, alt: 'Kinky Kreatures colour chart', cap: 'Colour chart' }], 'Colour chart'); return; }
       if (t.hasAttribute('data-coldone')) { this._picker(false); return; }
@@ -1045,6 +1062,7 @@ class KKProductPage extends HTMLElement {
     $$(r, '[data-dims],[data-ardims]').forEach((el) => { el.textContent = dimsTxt; });
     const parts = this._opts.filter((o) => o.choices.length > 1).map((o) => this._chip(o, this._choice(o) || {}).label).filter(Boolean);
     for (const m of this._choiceMods) { const c = m.choices.find((k) => k.key === this._modSel[m.key]); if (c && m.choices.length > 1) parts.push(c.name); }
+    if (this._designMod) { const ch = this._designs.filter(Boolean); if (ch.length) parts.push(ch.join(', ')); }
     const sum = $(r, '[data-summary]'); if (sum) sum.textContent = [this._x.shortName || '', ...parts].filter(Boolean).join(' · ');
     const add = $(r, '[data-add]');
     if (add && !this._adding) { add.textContent = v ? `ADD TO CART · ${money(v.formatted)}` : 'UNAVAILABLE'; add.disabled = !v || v.inStock === false; if (v && v.inStock === false) add.textContent = 'OUT OF STOCK'; }
@@ -1171,6 +1189,39 @@ class KKProductPage extends HTMLElement {
   }
 
   // colours
+  _designHTML() {
+    const d = this._x.designs, n = this._designs.length;
+    const tiles = (d.list || []).map((it) => {
+      const m = this._media[it.photo];
+      return `<button type="button" class="kkp-dz" data-design="${esc(it.name)}" aria-pressed="false">${m ? `<img src="${esc(wixImg(m.url, 240, 240, 'fit'))}" alt="" loading="lazy">` : ''}<span>${esc(it.name)}</span><b data-dzn></b></button>`;
+    }).join('');
+    return `<div class="kkp-col kkp-dzbox" data-designs>
+      <div class="kkp-col-head"><label>${esc(d.title || `Your ${n} designs`)}</label><span data-dzcount></span></div>
+      <div class="kkp-dzslots">${this._designs.map((_, i) => `<button type="button" class="kkp-dzslot" data-dslot="${i}" disabled></button>`).join('')}</div>
+      <div class="kkp-dzgrid" role="group" aria-label="Designs">${tiles}</div>
+      <p class="kkp-hint">${esc(d.hint || `Tap a design to add it to your pack. Pick the same one more than once if you like. Tap a pair above to remove it. Any you leave empty, we'll choose for you.`)}</p>
+    </div>`;
+  }
+  _pickDesign(name) {
+    const i = this._designs.indexOf(null); if (i < 0) { const h = $(this._rootEl, '[data-dzcount]'); if (h) { h.classList.remove('kkp-dzflash'); void h.offsetWidth; h.classList.add('kkp-dzflash'); } return; }
+    this._designs[i] = name; this._designUpdate();
+    // show that design in the main photo
+    const it = (this._x.designs.list || []).find((d) => d.name === name), m = it && this._media[it.photo];
+    const img = $(this._rootEl, '.kkp-stage>img'); if (img && m) { img.src = wixImg(m.url, 1200, 1100); img.alt = name; }
+  }
+  _designText() {
+    const ch = this._designs.filter(Boolean), left = this._designs.length - ch.length;
+    if (!ch.length) return 'No preference – Kinky Kreatures to choose';
+    return ch.join(', ') + (left ? ` + ${left} chosen by Kinky Kreatures` : '');
+  }
+  _designUpdate() {
+    const box = $(this._rootEl, '[data-designs]'); if (!box) return;
+    const n = this._designs.length, ch = this._designs.filter(Boolean);
+    $(box, '[data-dzcount]').textContent = `${ch.length} of ${n} chosen`;
+    $$(box, '[data-dslot]').forEach((b, i) => { const v = this._designs[i]; b.disabled = !v; b.classList.toggle('on', !!v); b.innerHTML = v ? `<span>${esc(v)}</span><i aria-hidden="true">×</i>` : `<span>Pair ${i + 1}</span>`; b.setAttribute('aria-label', v ? `Pair ${i + 1}: ${v}. Remove` : `Pair ${i + 1}: not chosen yet`); });
+    $$(box, '[data-design]').forEach((b) => { const k = this._designs.filter((v) => v === b.dataset.design).length; b.setAttribute('aria-pressed', String(k > 0)); $(b, '[data-dzn]').textContent = k > 1 ? `×${k}` : (k ? '✓' : ''); b.classList.toggle('full', ch.length >= n && !k); });
+    this._update && this._update();
+  }
   _parts() { return (this._colourText || '').split('+').map((s) => s.trim()).filter(Boolean); }
   _setColourText(t) { this._colourText = t; const i = $(this._rootEl, '[data-coltext]'); if (i) i.value = t; this._colUpdate(); }
   _toggleColour(name) {
@@ -1205,6 +1256,7 @@ class KKProductPage extends HTMLElement {
       custom[this._colourMod.key] = t || (this._colourMod.mandatory ? 'No preference – Kinky Kreatures to choose' : '');
       if (!custom[this._colourMod.key]) delete custom[this._colourMod.key];
     }
+    if (this._designMod) custom[this._designMod.key] = this._designText().slice(0, this._designMod.max || 500);
     $$(this._rootEl, '[data-mod]').forEach((i) => { if (i.value.trim()) custom[i.dataset.mod] = i.value.trim(); });
     const missing = this._otherMods.find((m) => m.mandatory && !custom[m.key]);
     const msg = $(this._rootEl, '[data-msg]');

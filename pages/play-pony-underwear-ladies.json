@@ -7,5 +7,68 @@
  "trust": [
   "plain"
  ],
- "notice": "<p><strong>Sizes are subject to stock.</strong> We can't guarantee your size will be available, but if it isn't in our current stock we'll give you a full refund.</p>"
+ "notice": "<p><strong>Sizes are subject to stock.</strong> We can't guarantee your size will be available, but if it isn't in our current stock we'll give you a full refund.</p>",
+ "designs": {
+  "modifier": "design",
+  "count": 3,
+  "title": "Pick your 3 designs",
+  "list": [
+   {
+    "name": "Play Pony",
+    "photo": 0
+   },
+   {
+    "name": "Roap Bunny",
+    "photo": 1
+   },
+   {
+    "name": "Gimp Cat",
+    "photo": 2
+   },
+   {
+    "name": "Dragon & Wolf",
+    "photo": 3
+   },
+   {
+    "name": "Dragon",
+    "photo": 4
+   },
+   {
+    "name": "Tentacle V1",
+    "photo": 5
+   },
+   {
+    "name": "Tentacle V2",
+    "photo": 6
+   },
+   {
+    "name": "Only Lambs",
+    "photo": 7
+   },
+   {
+    "name": "Ibis – Queer V1",
+    "photo": 8
+   },
+   {
+    "name": "Ibis – Queer V2",
+    "photo": 9
+   },
+   {
+    "name": "Ibis – Bisexual",
+    "photo": 10
+   },
+   {
+    "name": "Ibis – Transgender",
+    "photo": 11
+   },
+   {
+    "name": "Ibis – Pansexual",
+    "photo": 12
+   },
+   {
+    "name": "Ibis – Non-Binary",
+    "photo": 13
+   }
+  ]
+ }
 }
