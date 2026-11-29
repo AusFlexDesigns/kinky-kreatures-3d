@@ -5,6 +5,8 @@
 // Design and wording come from the approved home page sample (design/home-sample.html via tools/site_from_sample.py).
 import './kk-ship-to.js';
 import { CHROME_CSS, STRIP_HTML, FOOTER_HTML } from './site-chrome.gen.js';
+import { fitEditorSandbox } from './editor-sandbox.js';
+fitEditorSandbox();
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'main';

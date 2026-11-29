@@ -4,6 +4,8 @@
 // Tells the page code (Velo) the country with a `kk-ship-to` event, so the cart can be re-priced:
 // the page code sets the `listening` attribute once it is ready, and the element answers with the current country.
 import { currentCountry, onCountry, ensureCountry, openPicker, countryName } from './ship-to.js';
+import { fitEditorSandbox } from './editor-sandbox.js';
+fitEditorSandbox();
 
 const CSS = `
 kk-ship-to{display:inline-flex;align-items:center}

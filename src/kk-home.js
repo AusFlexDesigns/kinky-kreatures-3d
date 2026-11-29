@@ -6,6 +6,8 @@
 // Drawn in the light DOM. Optional attribute us-pricing (JSON) from the page code shows US prices with duty for US visitors.
 import { currentCountry, onCountry, isUs, usPrice } from './ship-to.js';
 import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
+import { fitEditorSandbox } from './editor-sandbox.js';
+fitEditorSandbox();
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'main';
