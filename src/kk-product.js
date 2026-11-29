@@ -500,8 +500,22 @@ const CSS = `
   .kkp .kkp-up{display:none}
   .kkp-ar-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kkp-ar-go{font-size:12px;padding:0 12px;white-space:nowrap}
-  .kkp h1{font-size:38px}
+  .kkp-in{font-size:14.5px;line-height:1.5}
+  .kkp h1{font-size:32px}
+  .kkp h1 .kkp-h1sub{font-size:16px;margin-top:6px}
+  .kkp-eyebrow{font-size:10.5px;letter-spacing:1.5px}
   .kkp-title{padding-right:76px}
+  .kkp-head{gap:16px}
+  .kkp-price{font-size:28px}.kkp-price small{font-size:13px}.kkp-price s{font-size:16px}
+  .kkp-pay{font-size:12.5px}.kkp-ship{font-size:12px}
+  .kkp-hook{font-size:15px}
+  .kkp-opt legend,.kkp-col-head label{font-size:12px;letter-spacing:1px}
+  .kkp-opt legend span+span,.kkp-col-head span,.kkp-hint{font-size:12px}
+  .kkp-chip{min-height:46px;padding:8px 6px}
+  .kkp-chip b{font-size:11.5px;letter-spacing:.6px}.kkp-chip span{font-size:11px}
+  .kkp-card p,.kkp-card li,.kkp-rich{font-size:14px}
+  .kkp-card h2,.kkp-card h3{font-size:15px}
+  .kkp-trust{font-size:13px}
   .kkp-chips{gap:6px}
   .kkp-trust{grid-template-columns:minmax(0,1fr)}
 }
