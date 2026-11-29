@@ -4,6 +4,10 @@ export function fitEditorSandbox() {
   if (window.self === window.top || window.__kkSandboxFit) return;
   window.__kkSandboxFit = true;
   const st = document.createElement('style');
-  st.textContent = 'html,body{height:auto!important;min-height:0!important;margin:0}';
+  // Wix's preview page wraps the element in a full-height flex box (#wix-internal-id); never let it stretch the element,
+  // or switching the editor between desktop and mobile can blow the measured height up to the page's height.
+  st.textContent = 'html,body{height:auto!important;min-height:0!important;margin:0}'
+    + '#wix-internal-id{min-height:0!important;align-items:flex-start!important}'
+    + '#wix-internal-id>*{flex:none!important;height:auto!important;min-height:0!important;align-self:flex-start!important}';
   (document.head || document.documentElement).appendChild(st);
 }
