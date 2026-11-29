@@ -2,6 +2,8 @@
 import { Permissions, webMethod } from 'wix-web-module';
 import { cart, currentCart } from 'wix-ecom-backend';
 import { elevate } from 'wix-auth';
+import { emailSubscriptions } from '@wix/email-subscriptions';
+import { auth } from '@wix/essentials';
 import { US_PRICING, US_ZONE, isUs, STORES_APP_ID, usPrice, basePrices, usOverride, isStoresLine, lineVariant } from 'backend/kkUsPricingCore';
 
 const addToCartAdmin = elevate(cart.addToCart);
@@ -73,3 +75,21 @@ async function reprice(country) {
     await addToCartAdmin(c._id, { lineItems: lines });
     return lines.length;
 }
+
+// ---- Newsletter (home page "Stay in touch" form) ----
+// Needs the npm packages @wix/email-subscriptions and @wix/essentials (installed in the editor's Packages panel).
+const upsertSubscriptionAdmin = auth.elevate(emailSubscriptions.upsertEmailSubscription);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Add an email address to the site's marketing email list (Wix Email Marketing sees it as subscribed).
+export const subscribeNewsletter = webMethod(Permissions.Anyone, async (email) => {
+    email = String(email || '').trim().toLowerCase();
+    if (!EMAIL_RE.test(email) || email.length > 320) return { ok: false, reason: 'invalid' };
+    try {
+        await upsertSubscriptionAdmin({ subscription: { email, subscriptionStatus: 'SUBSCRIBED' } });
+        return { ok: true };
+    } catch (err) {
+        console.error('[kk] newsletter subscribe failed', err);
+        return { ok: false, reason: 'error', detail: String((err && (err.message || err.details && JSON.stringify(err.details))) || err).slice(0, 400) };
+    }
+});
