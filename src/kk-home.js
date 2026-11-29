@@ -5,7 +5,7 @@
 // Headings and intro text for each section are normal Wix text (read by search engines); these blocks are the interactive parts.
 // Drawn in the light DOM. Optional attribute us-pricing (JSON) from the page code shows US prices with duty for US visitors.
 import { currentCountry, onCountry, isUs, usPrice, onPricing, localPrice, formatMoney } from './ship-to.js';
-import { PAGE_CSS, PAGE_HTML, FAQ_LD, runPage } from './home-page.gen.js';
+import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 import qrcode from 'qrcode-generator';
 
