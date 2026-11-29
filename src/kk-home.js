@@ -232,7 +232,7 @@ class KKHome extends HTMLElement {
 
   // ---------- the whole approved home page (design/home-sample.html) ----------
   _page() {
-    if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS; document.head.appendChild(st); }
+    if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS + '\n/* the home page has its own reviews section; hide the review app\'s extra home-page carousel (it also adds a second H1) */\n.fera-widget-targetSection--home.fera-testimonialCarousel-widget{display:none!important}'; document.head.appendChild(st); }
     this.innerHTML = PAGE_HTML.split('__BASE__').join(BASE).split('__MODELS__').join(MODELS);
     this.id = 'top';
     // placeholder links in the sample → real pages
