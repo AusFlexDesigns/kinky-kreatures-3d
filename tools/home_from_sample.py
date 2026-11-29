@@ -268,6 +268,9 @@ scoped += '\n' + P + ' .t-knots>img.bg{object-position:72% 70%}'
 # 14. Phones only: Tiamat photo shifted right, Sole photo shifted left (William, 29 Nov).
 scoped += '\n@media (max-width:760px){' + P + ' .t-tiamat>img.bg{object-position:28% 50%}' + P + ' .t-sole>img.bg{object-position:82% 50%}}'
 
+# 15. Phones: colour chart straight, not tilted (William, 29 Nov).
+scoped += '\n@media (max-width:760px){' + P + ' .chart{transform:none}}'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
