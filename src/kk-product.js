@@ -892,14 +892,17 @@ class KKProductPage extends HTMLElement {
     }
     const viewer = $(r, 'kk-toy-viewer'); this._viewer = viewer;
     // AR phone mock-up: a picture of the toy now in the viewer, so it always matches the chosen design and size
-    if (viewer) viewer.addEventListener('kk-size', () => {
-      clearTimeout(this._snapT);
-      this._snapT = setTimeout(() => {
-        const img = $(r, '[data-arimg]'); if (!img || !viewer.snapshot) return;
-        const url = viewer.snapshot(); if (!url) return;
-        img.src = url; img.hidden = false;
-      }, 120);
-    });
+    if (viewer) {
+      const shot = () => {
+        const img = $(r, '[data-arimg]'); if (!img || !viewer.snapshot || !viewer._current) return false;
+        const url = viewer.snapshot(); if (!url) return false;
+        img.src = url; img.hidden = false; return true;
+      };
+      viewer.addEventListener('kk-size', () => { clearTimeout(this._snapT); this._snapT = setTimeout(shot, 120); });
+      // the first model can finish loading before this page is listening: keep trying until there's a picture
+      let tries = 0; clearInterval(this._snapI);
+      this._snapI = setInterval(() => { if (shot() || ++tries > 40) clearInterval(this._snapI); }, 750);
+    }
     this._touchHints();
     this._galUpdate();
     window.addEventListener('resize', () => this._galUpdate());
