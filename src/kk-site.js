@@ -6,6 +6,7 @@
 import './kk-ship-to.js';
 import { CHROME_CSS, STRIP_HTML, FOOTER_HTML } from './site-chrome.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
+import { currentCountry, onCountry, currencyOf, getPricing, onPricing, isUs, countryName, formatMoney, SITE_CURRENCY } from './ship-to.js';
 fitEditorSandbox();
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
@@ -54,3 +55,36 @@ class KKFooter extends HTMLElement {
 }
 if (!customElements.get('kk-strip')) customElements.define('kk-strip', KKStrip);
 if (!customElements.get('kk-footer')) customElements.define('kk-footer', KKFooter);
+
+// <kk-cart-note aud-total="140.63">  cart page: tells visitors outside Australia that the cart is in AUD (what they're charged in)
+// and shows what the cart comes to in their own currency, so the switch from their currency to AUD isn't a surprise.
+// The page code (Velo) sets aud-total from the cart. Hidden for Australian visitors.
+const CART_CSS = `kk-cart-note{display:block;min-height:0!important}
+kk-cart-note .kkcn{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:#160E2A;border:1px solid rgba(159,125,232,.5);color:#E4DDF3;font:14px/1.45 Assistant,"Helvetica Neue",Arial,sans-serif}
+kk-cart-note .kkcn svg{flex:none;width:22px;height:22px;color:#C9B4FF;margin-top:1px}
+kk-cart-note .kkcn b{color:#fff}kk-cart-note .kkcn .big{font:800 15px/1.3 Montserrat,Arial,sans-serif;color:#fff;display:block;margin-bottom:2px}
+kk-cart-note .kkcn .us{color:#FF9CC8;font-weight:600}
+@media (max-width:760px){kk-cart-note .kkcn{font-size:12.5px;padding:10px 12px;gap:9px}kk-cart-note .kkcn .big{font-size:13px}kk-cart-note .kkcn svg{width:18px;height:18px}}`;
+const AUD = (v) => 'A$' + Number(v).toFixed(2);
+class KKCartNote extends HTMLElement {
+  static get observedAttributes() { return ['aud-total']; }
+  connectedCallback() {
+    if (this._done) return; this._done = true;
+    if (!document.getElementById('kk-cart-style')) { const st = document.createElement('style'); st.id = 'kk-cart-style'; st.textContent = CART_CSS; document.head.appendChild(st); }
+    this.style.minHeight = '0px';
+    onCountry(() => this._render()); onPricing(() => this._render()); this._render();
+  }
+  attributeChangedCallback() { if (this._done) this._render(); }
+  _render() {
+    const c = currentCountry(), cur = currencyOf(c), sandbox = window.self !== window.top;
+    if (!sandbox && (!c || cur === SITE_CURRENCY)) { this.innerHTML = ''; this.hidden = true; this.dispatchEvent(new CustomEvent('kk-cart-note', { detail: { show: false }, bubbles: true })); return; }
+    this.hidden = false;
+    const showCur = sandbox && cur === SITE_CURRENCY ? 'USD' : cur;
+    const rate = (getPricing().rates || {})[showCur];
+    const tot = Number(this.getAttribute('aud-total'));
+    const line = tot > 0 && rate > 0 ? `Your subtotal of <b>${AUD(tot)}</b> is about <b>${formatMoney(tot * rate, showCur)} ${showCur}</b> – the same prices you saw on our product pages.` : `The prices you saw in ${showCur} on our product pages are the same amounts, shown here in AUD.`;
+    this.innerHTML = `<div class="kkcn" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><div><span class="big">Your cart is in Australian dollars (AUD)</span>${line} Your card is charged in AUD and your bank converts it at its own rate.${isUs(c) ? ' <span class="us">US import duty is already included.</span>' : ''}</div></div>`;
+    this.dispatchEvent(new CustomEvent('kk-cart-note', { detail: { show: true }, bubbles: true }));
+  }
+}
+if (!customElements.get('kk-cart-note')) customElements.define('kk-cart-note', KKCartNote);
