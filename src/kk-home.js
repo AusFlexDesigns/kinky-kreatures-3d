@@ -7,6 +7,15 @@
 import { currentCountry, onCountry, isUs, usPrice, onPricing, localPrice, formatMoney } from './ship-to.js';
 import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
+import qrcode from 'qrcode-generator';
+
+// QR code as an SVG (dark modules on white), for the AR section's "scan to open on your phone"
+function qrSVG(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="QR code to open this on your phone" shape-rendering="crispEdges"><path d="${d}" fill="#0B0614"/></svg>`;
+}
 fitEditorSandbox();
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
@@ -237,6 +246,8 @@ class KKHome extends HTMLElement {
     if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS + '\n/* the home page has its own reviews section; hide the review app\'s extra home-page carousel (it also adds a second H1) */\n.fera-widget-targetSection--home.fera-testimonialCarousel-widget{display:none!important}'; document.head.appendChild(st); }
     this.innerHTML = PAGE_HTML.split('__BASE__').join(BASE).split('__MODELS__').join(MODELS);
     this.id = 'top';
+    // an image that fails to load (a CDN hiccup) gets one retry, so the size chart doesn't show a broken outline
+    if (!this._retry) { this._retry = true; this.addEventListener('error', (e) => { const i = e.target; if (i && i.tagName === 'IMG' && !i.dataset.retried) { i.dataset.retried = '1'; const src = i.getAttribute('src'); setTimeout(() => { i.src = src + (src.includes('?') ? '&' : '?') + 'retry=1'; }, 700); } }, true); }
     // placeholder links in the sample → real pages
     this.querySelectorAll('a[href="#join"]').forEach((a) => {
       const t = a.textContent.toLowerCase();
@@ -255,7 +266,7 @@ class KKHome extends HTMLElement {
     unpin(); setTimeout(unpin, 1500);
     loadViewer().catch((e) => console.warn('[kk-home] viewer failed', e));
     // newsletter: the page code (Velo) listens for kk-subscribe and answers with the subscribe-result attribute
-    const hooks = { subscribe: (form) => {
+    const hooks = { qr: qrSVG, subscribe: (form) => {
       const email = (form.querySelector('input[type=email]') || {}).value || ''; const thx = this.querySelector('#thx'); const btn = form.querySelector('button');
       if (btn) btn.disabled = true;
       this._subTimer = setTimeout(() => { if (btn) btn.disabled = false; if (thx) { thx.textContent = "Sorry, we couldn't sign you up just now. Please try again in a minute."; thx.hidden = false; } }, 10000);
