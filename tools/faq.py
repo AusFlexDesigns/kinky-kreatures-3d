@@ -10,7 +10,7 @@ FAQ = [
   ('What makes a Kreature different?', "Every Kreature is designed in-house, sculpted in fine detail and poured to order in Brisbane. You choose the colour, size and density, and on many toys the base too, so it's made the way you want it. Every toy with a 3D model can also be spun, measured and seen at real size in your room before you buy."),
   ('How are you different from Bad Dragon?', "We're a Brisbane indie maker, priced in AUD, so Aussie and Kiwi buyers skip big international shipping, exchange rates and customs delays. Our range is tighter and our pours are fast – most orders ship in 2–5 business days. And every toy has 3D and AR sizing, so you can see its true size before you buy."),
   ('Can I choose the colours?', "Yes. Pick up to two colours or glitters for every toy, including fluorescent colours and UV pigments that glow under blacklight. Or leave it blank and we'll choose a stunning combo for you."),
-  ('What’s the difference between soft and ultra soft?', "Every Kreature is poured in your choice of density. Soft holds its shape with a firmer feel. Ultra soft has more squish and flex. Pick it on the toy's product page."),
+  ('What’s the difference between soft and ultra soft?', "Every Kreature is poured in your choice of density. Soft is firm enough that your body conforms to the toy. Ultra soft is soft enough that the toy conforms to your body. Pick it on the toy's product page."),
   ('Which bases can I choose?', "It depends on the toy. Many Kreatures come with a choice of base, such as a suction cup or a flat base. The options for each toy are on its product page."),
   ('Can I vote for the next Kreature?', "Yes. Tell us on social media or vote on the website for the Kreatures you want to see next – we really do read it."),
  ]),
@@ -35,7 +35,7 @@ FAQ = [
   ('What if my toy gets a nick or tear?', "Check your Kreatures regularly for wear. If you find a crack or tear, stop using that toy, as damaged silicone can cause discomfort or injury."),
  ]),
  ('ship', 'Shipping & orders', [
-  ('How is my order packaged?', "In plain, unmarked packaging with a discreet sender name – nothing on the box mentions Kinky Kreatures or what's inside. One note for overseas orders: Australia Post's international labels show the product name in small print for customs. DHL Express is fully discreet."),
+  ('How is my order packaged?', "In plain, unmarked packaging with a discreet sender name – nothing on the box mentions Kinky Kreatures or what's inside. On international orders, the customs description simply reads “silicone prop” or “silicone article”."),
   ('How long until my order ships?', "Every Kreature is poured to order, and most orders ship in 2–5 business days. If a toy takes longer, it says so on its product page. In Australia, standard delivery with Australia Post takes about 3–5 business days and express about 2–3."),
   ('Do you ship internationally?', "Yes, worldwide. Australia Post international usually takes 7–15 days, and DHL Express door-to-door delivery usually arrives in 2–3 days. Shipping is quoted live at checkout, so you only pay the actual cost. See our " + a('shipping-policy', 'Shipping Policy') + '.'),
   ('What currency are your prices in?', "Australian dollars. Choose your country with the ship-to button at the top of the page and we'll show prices in your own currency. You're always charged in AUD at checkout."),
