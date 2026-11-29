@@ -211,12 +211,14 @@ const CSS = `
 .kkp-dots{display:none;justify-content:center;gap:6px;margin-top:4px}.kkp-dots i{width:6px;height:6px;border-radius:9px;background:rgba(201,180,255,.3);transition:width .2s,background .2s}.kkp-dots i.on{width:18px;background:var(--lav)}
 .kkp-arrow.l{left:-14px}.kkp-arrow.r{right:-14px}
 .kkp-buy{grid-area:buy;grid-row:1/span 2;position:sticky;top:24px;display:flex;flex-direction:column;gap:22px;padding:30px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
-.kkp-title{position:relative;display:flex;flex-direction:column;gap:6px;padding-right:150px;min-height:100px}
+.kkp-title{position:relative;display:flex;flex-direction:column;gap:6px;padding-right:110px}
 .kkp-title.nochar{padding-right:0;min-height:0}
 .kkp-eyebrow{font:700 12px/1.3 Montserrat,Arial,sans-serif;letter-spacing:2px;color:var(--lav)}
 .kkp h1{font-size:56px;font-weight:900;line-height:1;letter-spacing:1px;text-transform:uppercase}
 .kkp h1 .kkp-h1sub{display:block;margin-top:8px;font-size:20px;font-weight:600;letter-spacing:0;text-transform:none;color:#D9CFF2}
-.kkp-char{position:absolute;top:-4px;right:-6px;width:140px;height:130px;object-fit:contain;object-position:right top;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+.kkp-head{position:relative;display:flex;flex-direction:column;gap:22px}
+.kkp-char{position:absolute;top:0;right:0;z-index:0;width:120px;height:120px;object-fit:contain;object-position:right top;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+.kkp-head>*:not(.kkp-char){position:relative;z-index:1}
 .kkp-price{font:800 36px/1.1 Montserrat,Arial,sans-serif}.kkp-price small{font-size:16px;font-weight:600;color:var(--soft2)}
 .kkp-price s{font-size:20px;color:var(--soft2);font-weight:600;margin-left:8px}
 .kkp-pay{font-size:14px;color:var(--soft2);margin-top:4px}
@@ -442,8 +444,7 @@ const CSS = `
   .kkp-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "buy" "photos";gap:18px}
   .kkp-stage{height:440px;border-radius:18px;margin:0 -16px;border-left:0;border-right:0;border-radius:0}
   .kkp-buy{position:static;grid-row:auto;padding:0;background:none;border:0;gap:18px}
-  .kkp-title{padding-right:104px;min-height:0}
-  .kkp-char{width:96px;height:96px;top:-6px;right:0}
+  .kkp-title{padding-right:88px;min-height:0}
   .kkp h1{font-size:44px}.kkp h1 .kkp-h1sub{font-size:17px}
   .kkp-price{font-size:30px}
   .kkp-chip{min-height:48px;padding:8px 4px}.kkp-chip b{font-size:12px;letter-spacing:.6px}.kkp-chip span{display:none}
@@ -498,7 +499,7 @@ const CSS = `
   .kkp-ar-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kkp-ar-go{font-size:12px;padding:0 12px;white-space:nowrap}
   .kkp h1{font-size:38px}
-  .kkp-title{padding-right:88px}.kkp-char{width:84px;height:84px}
+  .kkp-title{padding-right:76px}
   .kkp-chips{gap:6px}
   .kkp-trust{grid-template-columns:minmax(0,1fr)}
 }
@@ -716,13 +717,15 @@ class KKProductPage extends HTMLElement {
       <div class="kkp-dots" aria-hidden="true">${this._media.map(() => '<i></i>').join('')}</div>
     </div>` : ''}
     <div class="kkp-buy">
+      <div class="kkp-head">
+      ${x.character ? `<img class="kkp-char" src="${esc(BASE + x.character)}" alt="" aria-hidden="true" data-char>` : ''}
       <div class="kkp-title${x.character ? '' : ' nochar'}">
-        ${x.character ? `<img class="kkp-char" src="${esc(BASE + x.character)}" alt="" aria-hidden="true">` : ''}
         ${x.eyebrow ? `<p class="kkp-eyebrow">${esc(x.eyebrow)}</p>` : ''}
         <h1>${esc(main)}${sub ? `<span class="kkp-sr"> – </span><span class="kkp-h1sub">${esc(sub)}</span>` : ''}</h1>
         ${this._revCount ? `<a class="kkp-rate" href="#kkp-reviews" data-torev>${stars(this._revAvg, 17)}<span><b>${this._revAvg.toFixed(1)}</b> · ${this._revCount} review${this._revCount === 1 ? '' : 's'}</span></a>` : ''}
       </div>
       <div><p class="kkp-price" data-price></p><p class="kkp-pay" data-pay></p><p class="kkp-ship" data-ship></p></div>
+      </div>
       ${x.hook ? `<p class="kkp-hook">${esc(x.hook)}</p>` : ''}
       ${this._opts.map((o) => this._optHTML(o)).join('')}
       ${this._choiceMods.map((m) => this._modHTML(m)).join('')}
@@ -789,6 +792,13 @@ class KKProductPage extends HTMLElement {
     this._fitWidth();
     this._bind();
     if (this._designMod) this._designUpdate(); else this._update();
+    if ($(this._rootEl, '[data-char]')) {
+      const fit = () => this._fitChar();
+      $(this._rootEl, '[data-char]').addEventListener('load', fit);
+      new ResizeObserver(fit).observe($(this._rootEl, '.kkp-head'));
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      fit();
+    }
     if (this._rev) this._revRender(false);
     if (this._has3D) loadViewer().catch((e) => console.warn('[kk-product-page] viewer failed', e));
   }
@@ -1063,6 +1073,7 @@ class KKProductPage extends HTMLElement {
     const parts = this._opts.filter((o) => o.choices.length > 1).map((o) => this._chip(o, this._choice(o) || {}).label).filter(Boolean);
     for (const m of this._choiceMods) { const c = m.choices.find((k) => k.key === this._modSel[m.key]); if (c && m.choices.length > 1) parts.push(c.name); }
     if (this._designMod) { const ch = this._designs.filter(Boolean); if (ch.length) parts.push(ch.join(', ')); }
+    this._fitChar();
     const sum = $(r, '[data-summary]'); if (sum) sum.textContent = [this._x.shortName || '', ...parts].filter(Boolean).join(' · ');
     const add = $(r, '[data-add]');
     if (add && !this._adding) { add.textContent = v ? `ADD TO CART · ${money(v.formatted)}` : 'UNAVAILABLE'; add.disabled = !v || v.inStock === false; if (v && v.inStock === false) add.textContent = 'OUT OF STOCK'; }
@@ -1189,6 +1200,31 @@ class KKProductPage extends HTMLElement {
   }
 
   // colours
+  // the Kreature character takes the biggest square that fits top-right of the name and price without touching any text
+  _fitChar() {
+    const head = $(this._rootEl, '.kkp-head'), img = head && $(head, '[data-char]'); if (!img) return;
+    const hb = head.getBoundingClientRect(); if (!hb.width) return;
+    const rects = [];
+    $$(head, '.kkp-eyebrow,h1,.kkp-rate,.kkp-price,.kkp-pay,.kkp-ship,.kkp-hook').forEach((el) => {
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) rects.push({ t: r.top - hb.top, b: r.bottom - hb.top, r: r.right - hb.left });
+    });
+    const small = hb.width < 420, o = small ? 6 : 14;                    // may reach into the panel's corner padding
+    const W = hb.width + o, gap = small ? 10 : 18, ar = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+    const maxH = small ? 180 : 270, maxW = W * 0.55;
+    // try the top corner, and just under the eyebrow line; keep whichever gives the bigger character
+    const eb = $(head, '.kkp-eyebrow'), tops = [-o];
+    if (eb) tops.push(eb.getBoundingClientRect().bottom - hb.top + 4);
+    let best = { a: 0, w: 56, h: 56, t: -o };
+    for (const T of tops) {
+      for (let h = maxH; h > 56; h -= 4) {
+        const w = Math.min(h * ar, maxW), hh = w / ar;
+        if (rects.every((r) => r.b <= T || r.t >= T + hh || r.r + gap <= W - w)) { if (w * hh > best.a) best = { a: w * hh, w, h: hh, t: T }; break; }
+      }
+    }
+    img.style.top = best.t + 'px'; img.style.right = -o + 'px';
+    img.style.width = Math.round(best.w) + 'px'; img.style.height = Math.round(best.h) + 'px';
+  }
   _designHTML() {
     const d = this._x.designs, n = this._designs.length;
     const tiles = (d.list || []).map((it) => {

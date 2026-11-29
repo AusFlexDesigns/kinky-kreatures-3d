@@ -17,7 +17,7 @@ FITS = {'Standard': 'standard', 'WellEndowed': 'well'}
 TOYS = {'Draco': 'draco', 'DragonSheath': 'dragon-sheath', 'Giga': 'giga', 'HornedDevil': 'horned-devil', 'Kaden': 'kaden',
         'Kaio': 'kaio', 'Kraken': 'kraken', 'Krescent': 'krescent', 'Kristal': 'kristal', 'OctoPlug': 'octoplug',
         'Saddleback': 'saddleback', 'Slime': 'slime', 'Sole': 'sole', 'DuoSole': 'duo-sole', 'TentacleVibeWrap': 'vibe-wrap',
-        'TheBlackLotus': 'black-lotus', 'Tiamat': 'tiamat', 'UnicornHead': 'unicorn-head', 'Zilla': 'zilla',
+        'TheBlackLotus': 'black-lotus', 'TentacleGrinderGlove': 'grinder-glove', 'Tiamat': 'tiamat', 'UnicornHead': 'unicorn-head', 'Zilla': 'zilla',
         'TheCoreNode': ('cyber-tech', 'core-node'), 'TheMatrixRoot': ('cyber-tech', 'matrix-root'), 'TheSub-Net': ('cyber-tech', 'sub-net')}
 
 
@@ -41,7 +41,8 @@ def target(fname):
 
 ORIENT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'orient.json')))
 FORCE = set(open('/tmp/kk/force.txt').read().split()) if os.path.exists('/tmp/kk/force.txt') else set()   # always merge to one solid
-THIN = {'cock-knots', 'dragon-sheath', 'tiamat', 'black-lotus', 'vibe-wrap'}
+UPRIGHT = {'grinder-glove'}   # exported lying flat: stand the long axis up
+THIN = {'cock-knots', 'dragon-sheath', 'tiamat', 'black-lotus', 'vibe-wrap', 'grinder-glove'}
 
 
 def join_parts(first):
@@ -107,6 +108,7 @@ def main():
                     else: src_build = src; rec['shrink_error'] = 'exit %s: %s' % (s0.returncode, (s0.stderr or s0.stdout)[-300:])
                 else: src_build = src
                 cmd = [sys.executable, os.path.join(HERE, 'kkbuild.py'), src_build, out, vid, '--zup',
+                       *(['--upright'] if toy in UPRIGHT else []),
                        '--preview', os.path.join(work, 'prev', f'{toy}-{vid}.png')]
                 # sleeves, knots and masturbators have thin walls close together: keep more triangles so the
                 # simplifier never pulls the outer wall through the inner one

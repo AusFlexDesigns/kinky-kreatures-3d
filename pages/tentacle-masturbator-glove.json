@@ -1,4 +1,5 @@
 {
+ "model": "grinder-glove",
  "shortName": "Grinding Glove",
  "eyebrow": "TENTACLE GLOVE · MADE TO ORDER",
  "hook": "Turn your hand into an instrument of pleasure – tentacle suckers for grinding and more.",
@@ -45,5 +46,14 @@
  "cardSections": [
   "Materials & Colours",
   "Ways to Play"
- ]
+ ],
+ "viewer": {},
+ "sizes": [
+  {
+   "label": "One size",
+   "lengthCm": 25.2,
+   "widestCm": 16.5
+  }
+ ],
+ "sizeNote": "Measured from our 3D model, wrist to fingertip. Turn it round in the 3D viewer, or see it at true size in your room with AR."
 }
