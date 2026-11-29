@@ -16,6 +16,19 @@ const VIEWER_SRC = BASE + 'dist/kk-viewer.js';
 const MODELS = 'https://ausflexdesigns.github.io/kinky-kreatures-models/models/';
 const CHART_IDS = ['50feb9_7c9beadf61744817a82ca079c887e20c', '50feb9_ffaea2b3db184b6691efdd462b70edc4'];
 const CHART_DEFAULT = 'https://static.wixstatic.com/media/50feb9_7c9beadf61744817a82ca079c887e20c~mv2.jpg';
+// Videos (YouTube): a thumbnail until someone presses play, then the real player (privacy-enhanced youtube-nocookie)
+function videoSection(list) {
+  const ok = list.filter((v) => /^[\w-]{11}$/.test(v.id || ''));
+  if (!ok.length) return '';
+  return `<section class="kkp-sec" aria-labelledby="kkp-vid"><h2 id="kkp-vid">${esc(ok[0].heading || 'Watch it in action')}</h2>
+    ${ok.map((v) => `<div class="kkp-card kkp-vid">
+      <div class="kkp-vid-frame"><button type="button" class="kkp-vid-play" data-yt="${esc(v.id)}" aria-label="Play video: ${esc(v.title || '')}">
+        <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="kkp-vid-btn" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span></button></div>
+      <div class="kkp-vid-txt">${v.kicker ? `<p class="kkp-eyebrow">${esc(v.kicker)}</p>` : ''}<h3>${esc(v.title || '')}</h3>${cleanHTML(v.html || '')}
+        <a class="kkp-vid-yt" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">Watch on YouTube${v.channel ? ' · ' + esc(v.channel) : ''} ↗</a></div>
+    </div>`).join('')}
+  </section>`;
+}
 // "Which fit?" — standard vs well endowed, measured by diameter (straight across the shaft)
 function fitGuide(g) {
   const st = g.standard || {}, wl = g.well || {};
@@ -309,6 +322,18 @@ const CSS = `
 .kkp-qrbox{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
 .kkp-qr{width:150px;height:150px;border-radius:16px;background:#fff;padding:10px}.kkp-qr svg{width:100%;height:100%;display:block}
 .kkp-qrbox p{max-width:170px;text-align:center;font-size:13px;color:var(--text)}
+.kkp-vid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:center;padding:16px}
+.kkp-vid + .kkp-vid{margin-top:16px}
+.kkp-vid-frame{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.kkp-vid-frame iframe,.kkp-vid-play{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:#000;cursor:pointer}
+.kkp-vid-play img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;transition:opacity .2s}
+.kkp-vid-play:hover img{opacity:1}
+.kkp-vid-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));transition:transform .15s}
+.kkp-vid-play:hover .kkp-vid-btn{transform:translate(-50%,-50%) scale(1.08)}
+.kkp-vid-play:focus-visible{outline:3px solid #FF9CC8;outline-offset:-3px}
+.kkp-vid-txt h3{font-size:20px;font-weight:900;margin:4px 0 8px}.kkp-vid-txt p{color:var(--soft);margin:0 0 10px}
+.kkp-vid-yt{display:inline-block;margin-top:4px;font-weight:700;color:var(--lav)}
+@media (max-width:820px){.kkp-vid{grid-template-columns:minmax(0,1fr)}}
 .kkp-fitlink{margin-left:auto;font-size:12px;font-weight:700;color:var(--lav);text-decoration:underline;text-underline-offset:3px;letter-spacing:0;text-transform:none}
 .kkp-fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
 .kkp-fg h2{margin-bottom:10px}.kkp-fg p{color:var(--soft);margin:0 0 10px}.kkp-fg p strong{color:var(--text)}
@@ -703,6 +728,7 @@ class KKProductPage extends HTMLElement {
     <div class="kkp-feat">${x.features.map((f) => `<div class="kkp-card">${FEATURE_ICON[f.icon] || ''}<div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></div></div>`).join('')}</div></section>` : ''}
 
   ${desc ? `<section class="kkp-sec" aria-labelledby="kkp-about"><h2 id="kkp-about">About ${esc(x.shortName || main)}</h2><div class="kkp-card kkp-rich">${cleanHTML(desc)}</div></section>` : ''}
+  ${(x.videos || []).length ? videoSection(x.videos) : ''}
 
   ${sizes.length ? `<section class="kkp-sec kkp-fit${lineup ? '' : ' nolu'}" aria-labelledby="kkp-fit">
     ${lineup ? `<div class="kkp-lineup" aria-hidden="true"><div class="kkp-lu-row">
@@ -898,6 +924,14 @@ class KKProductPage extends HTMLElement {
     const r = this._rootEl;
     r.addEventListener('click', (e) => {
       const a = e.target.closest('a');
+      const yt = e.target.closest('[data-yt]');
+      if (yt && r.contains(yt)) {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&playsinline=1`;
+        f.title = yt.getAttribute('aria-label') || 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        yt.replaceWith(f); return;
+      }
       if (a && a.hasAttribute('data-tofit')) { e.preventDefault(); const sec = $(r, '#kkp-fitguide'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (a && a.hasAttribute('data-torev')) { e.preventDefault(); const sec = $(r, '#kkp-reviews'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const t = e.target.closest('button'); if (!t || !r.contains(t)) return;

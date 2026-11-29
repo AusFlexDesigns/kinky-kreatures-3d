@@ -56,5 +56,15 @@
    "tipCm": 11.6
   }
  ],
- "sizeNote": "Measured from our 3D model. Use the diameter ring in the 3D viewer to check the width at any point, or see it at true size in your room with AR."
+ "sizeNote": "Measured from our 3D model. Use the diameter ring in the 3D viewer to check the width at any point, or see it at true size in your room with AR.",
+ "videos": [
+  {
+   "id": "RUB3D6wLOGg",
+   "heading": "As seen on stream",
+   "kicker": "PAYMONEYWUBBY UNBOXES IT LIVE",
+   "title": "A fan sent Wubby a Black Lotus…",
+   "channel": "Wubby Magic Monday",
+   "html": "<p>Streamer PaymoneyWubby opened The Black Lotus live on stream. Press play to see his reaction.</p>"
+  }
+ ]
 }
