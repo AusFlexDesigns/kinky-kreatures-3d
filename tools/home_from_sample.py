@@ -102,6 +102,17 @@ script, n = re.subn(r"document\.getElementById\('npSub'\)\.textContent = `\$\{h\
                     "document.getElementById('npSub').innerHTML = `${esc(h[2])} · from <span data-aud=\"${h[3]}\">$${h[3]}</span>`; if (window.__kkLocalise) window.__kkLocalise();", script)
 assert n == 1, 'hero price line not found'
 
+# 4. No Kreature character drawing on the 3D stage (William, 29 Nov).
+main, n = re.subn(r'\s*<img class="stchar" id="stChar"[^>]*>', '', main); assert n == 1, 'stage character not found'
+script, n = re.subn(r"const stChar = document\.getElementById\('stChar'\);\nconst setStChar = .*?\n", "const setStChar = () => {};\n", script); assert n == 1, 'stage character code not found'
+# 5. This Month's Favourites: full-resolution photos from the site's Wix media (the sample's copies were small).
+WIX = 'https://static.wixstatic.com/media/{0}/v1/fit/w_2000,h_2000,q_85/{1}.webp'
+BENTO = {'b-cock-knots': '50feb9_3eba8b8c0e8340df90f1c4a1340b7726~mv2.jpg', 'b-cyber': '50feb9_764e10421d8b450aba402aa0aeccade4~mv2.jpg',
+         'b-tiamat': '50feb9_950053525fb34c11a565df0cca2cb818~mv2.jpg', 'b-sole': '50feb9_cf07f121ad804ab98281b1f949d86213~mv2.jpg',
+         'b-soda': '50feb9_b37214ffafd2475e915e9703dccbede0~mv2.jpg'}
+for name, mid in BENTO.items():
+    main, n = re.subn(r'src="img/' + name + r'\.webp"', 'src="' + WIX.format(mid, name) + '"', main); assert n == 1, name
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
