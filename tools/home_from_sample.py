@@ -64,6 +64,35 @@ assert 'CAT_PAGES[k]' in script, 'arch links not patched'
 script = 'const SHOP_PAGE = ' + json.dumps(SHOP_PAGE) + ';\nconst CAT_PAGES = ' + json.dumps({k: SITE + v for k, v in CAT_PAGES.items()}) + ';\n' + script
 assert 'fwrap' not in script and "getElementById('grid')" not in script and '#bestiary' not in main + script, 'bestiary leftovers'
 
+# 2. Hero 3D picker (William, 29 Nov): no colour/swirl pour, toys shown in the standard purple like the product pages,
+#    every Kreature with a 3D model listed as plain name buttons (no character icons), and a "Choose this Kreature" button.
+MODEL_OF = json.load(open('/home/claude/kinky-kreatures-models/models/index.json'))['products'] if __import__('os').path.exists('/home/claude/kinky-kreatures-models/models/index.json') else json.load(open('tools/model-index.json'))['products']
+main, n = re.subn(r' colour="#4B2BB8" colour2="#FF5FA2"', '', main); assert n == 1, 'hero viewer colours not found'
+main, n = re.subn(r'<br><a class="link" id="npLink"[^>]*>[^<]*</a>', '', main); assert n == 1, 'nameplate link not found'
+main, n = re.subn(r'\s*<div class="prow"><span class="plabel" id="lc1">.*?Surprise me</button></div></div>',
+                  '\n        <div class="prow choose"><a class="btn" id="npChoose" href="https://www.kinkykreatures.au/product-page/kraken-the-tentacle">Choose this Kreature →</a></div>', main, flags=re.S)
+assert n == 1, 'colour rows not found'
+main = main.replace('>Try a pour in 3D</a>', '>Spin every Kreature in 3D</a>')
+script, n = re.subn(r"const SOLID = \[.*?\n", '', script, count=1); assert n == 1
+script, n = re.subn(r"const SWIRL = \[.*?\n", '', script, count=1); assert n == 1
+start = script.index('const sw = (id, list'); end = script.index("pick.addEventListener('click', (e) => { const b = e.target.closest('[data-h]')")
+script = script[:start] + script[end:]
+script = script.replace("const l = document.getElementById('npLink'); l.href = SHOP + h[4]; l.textContent = `Shop ${h[1]} →`; setStChar(h[4]); });\npourTxt();",
+                        "document.getElementById('npChoose').href = SHOP + h[4]; setStChar(h[4]); });")
+assert 'npChoose' in script and 'pourTxt' not in script and 'SOLID' not in script, 'hero colour code not removed'
+script, n = re.subn(r"\$\{charSrc\(h\[4\]\) \? `<img class=\"ci\"[^`]*` : ''\}", '', script); assert n == 1, 'chip icons not removed'
+# every product in the grid list that has a 3D model, in the same order
+plist = re.findall(r"\['([a-z0-9-]+)', '([^']+)', '([^']*)', (\d+), '[^']*', \[[^\]]*\], 1\]", script)
+hero = []
+for slug, name, sub, price in plist:
+    m = MODEL_OF.get(slug)
+    if not m: continue
+    label = sub if name == 'Tentacle' else name
+    hero.append([m, label, sub if name != 'Tentacle' else 'Tentacle', int(price), slug])
+assert len(hero) >= 18, f'only {len(hero)} 3D Kreatures found'
+script, n = re.subn(r"const HERO = \[.*?\]\];", 'const HERO = ' + json.dumps(hero) + ';', script, count=1, flags=re.S); assert n == 1, 'HERO list not found'
+scoped += '\n' + P + ' .panel .prow.choose{display:block;padding-top:6px}' + P + ' .panel .prow.choose .btn{display:flex;width:100%}' + '@media (max-width:560px){' + P + ' .panel .prow.choose .btn{font-size:13px;padding:0 12px;white-space:nowrap;min-height:46px}}'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
