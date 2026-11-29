@@ -42,6 +42,23 @@ def scope(css):
 css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 scoped = scope(css) + '\n' + P + '{display:block;width:100%;position:relative}\n' + P + ' [id]{scroll-margin-top:110px}\n'
 
+# ---- changes William asked for after approving the sample ----
+SITE = 'https://www.kinkykreatures.au/'
+SHOP_PAGE = SITE + 'shop-kinky-kreatures'
+CAT_PAGES = {'dildos': 'fantasy-dildos', 'masturbators': 'fantasy-masturbators', 'cock-knots': 'fantasy-cock-knots', 'sheaths': 'sheaths',
+             'grinders': 'fantasy-grinding-matts', 'butt-plugs': 'fantasy-butt-plugs', 'grinder-gloves': 'fantasy-grinder-gloves',
+             'objects': 'objects', 'merch': 'kreature-merch'}
+# 1. The "Every Kreature" bestiary grid is not on the home page (it becomes the shop page design); links that pointed at it go to the shop.
+main, n = re.subn(r'<section class="band" id="bestiary".*?</section>\s*', '', main, count=1, flags=re.S); assert n == 1, 'bestiary section not found'
+main = main.replace('href="#bestiary"', 'href="' + SHOP_PAGE + '"')
+start = script.index('const FILTERS = '); end = script.index("drawGrid('all');") + len("drawGrid('all');")
+script = script[:start] + script[end:]
+script, n = re.subn(r"\narches\.addEventListener\('click', \(e\) => \{ const a = e\.target\.closest\('\[data-cat\]'\).*?\n", '\n', script, count=1); assert n == 1, 'arches filter handler not found'
+script = script.replace('`<a class="arch" href="#bestiary" data-cat="${k}">', '`<a class="arch" href="${CAT_PAGES[k] || SHOP_PAGE}" data-cat="${k}">')
+assert 'CAT_PAGES[k]' in script, 'arch links not patched'
+script = 'const SHOP_PAGE = ' + json.dumps(SHOP_PAGE) + ';\nconst CAT_PAGES = ' + json.dumps({k: SITE + v for k, v in CAT_PAGES.items()}) + ';\n' + script
+assert 'fwrap' not in script and "getElementById('grid')" not in script and '#bestiary' not in main + script, 'bestiary leftovers'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
