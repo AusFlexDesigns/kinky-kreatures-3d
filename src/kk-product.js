@@ -196,6 +196,7 @@ const CSS = `
 .kkp-pill{position:absolute;top:16px;left:16px;z-index:3;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:1.5px;padding:10px 14px;border-radius:999px;background:rgba(6,5,6,.55);pointer-events:none}
 .kkp-stage-ar{position:absolute;top:14px;right:14px;z-index:3;display:flex;align-items:center;gap:8px;font:700 13px/1 Montserrat,Arial,sans-serif;letter-spacing:.6px;padding:11px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(6,5,6,.5);color:#fff}
 .kkp-stage-ar:hover{background:rgba(6,5,6,.75)}
+.kkp-touch .kkp-stage-ar,.kkp-touch .kkp-arprompt{display:none!important}
 .kkp-arprompt{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;border:0;background:#fff;color:#0B0614;font:800 14px/1.1 Montserrat,Arial,sans-serif;letter-spacing:.8px;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
 .kkp-photos{grid-area:photos;display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .kkp-rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -480,6 +481,7 @@ const CSS = `
   .kkp-rev-tabs p{margin-left:0;width:100%}
   .kkp-rev-ph button{width:84px;height:84px}
   .kkp-stage-ar{font-size:12px;padding:10px 14px}
+  .kkp-stage-ar,.kkp-arprompt{display:none!important}
   .kkp-fit{grid-template-columns:minmax(0,1fr);gap:16px}
   .kkp-lineup{--lh:175px;padding:12px 8px 8px;order:2}
   .kkp-lu b{font-size:10px;letter-spacing:.5px;height:28px}.kkp-lu-row:before{bottom:28px}
@@ -793,6 +795,8 @@ class KKProductPage extends HTMLElement {
     root.classList.toggle('kkp-touch', isPhone());
     this._fitWidth();
     this._bind();
+    // phones: no AR buttons over the 3D model (William, 29 Nov) - a ?ar= link (QR code) scrolls to the AR section instead
+    if (this._arLanding && isPhone() && !this._arScrolled) { this._arScrolled = true; setTimeout(() => { const a = root.querySelector('.kkp-ar'); if (a) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 900); }
     if (this._designMod) this._designUpdate(); else this._update();
     if ($(this._rootEl, '[data-char]')) {
       const fit = () => this._fitChar();
