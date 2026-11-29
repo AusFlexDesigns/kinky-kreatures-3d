@@ -21,7 +21,7 @@ function injectStyle() {
     l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Assistant:wght@400;600;700&display=swap';
     document.head.appendChild(l);
   }
-  const st = document.createElement('style'); st.id = 'kk-site-style'; st.textContent = CHROME_CSS; document.head.appendChild(st);
+  const st = document.createElement('style'); st.id = 'kk-site-style'; st.textContent = CHROME_CSS + '\n/* Fera review app: its "Overall Average Rating" banner under the footer, smaller (William, 29 Nov) */\n.fera-overallRatingBanner-widget{zoom:.65}@media (max-width:760px){.fera-overallRatingBanner-widget{zoom:.5}}'; document.head.appendChild(st);
 }
 
 // Wix places custom elements in its 980 px grid; stretch to the full window width and let the Wix box size to the content.
