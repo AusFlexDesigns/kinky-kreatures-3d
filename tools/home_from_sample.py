@@ -274,6 +274,16 @@ scoped += '\n@media (max-width:760px){' + P + ' .chart{transform:none}}'
 # 16. "Spin every Kreature in 3D" button under Pour it your way removed (William, 29 Nov).
 main, n = re.subn(r'\s*<div class="cta"><a class="btn" href="#top">Spin every Kreature in 3D</a></div>', '', main); assert n == 1, 'spin button'
 
+# 17. Size chart: each Kreature outline opens its product page (William, 29 Nov).
+SIL_PAGE = {'kraken': 'kraken-the-tentacle', 'krescent': 'krescent-the-unicorn', 'giga': 'giga-the-cut-flared-dragon-dildo', 'kaio': 'kaio-the-wolf',
+            'cyber-tech': 'cybertech-syndicatecollection', 'kaden': 'kaden-the-dragon-tail', 'draco': 'draco-the-lava-dragon', 'zilla': 'zilla-the-dragon',
+            'slime': 'slime-monster-knot', 'octoplug': 'octoplug-butt-plug', 'kristal': 'kristal-the-dragon-egg'}
+old_toy = 'return `<div class="toy" tabindex="0" title="${esc(name)} – ${h} cm tall"><img src="sil/${k}.png" alt="${esc(name)} outline, ${h} cm tall" style="height:${h * pc}px"><span class="lbl"><b>${esc(name)}</b>${h} cm</span></div>`;'
+assert old_toy in script, 'size chart toy markup'
+script = script.replace(old_toy, 'return `<a class="toy" href="${SHOP}${SIL_PAGE[toy] || \'\'}" title="${esc(name)} – ${h} cm tall. Open ${esc(name)}"><img src="sil/${k}.png" alt="${esc(name)} outline, ${h} cm tall" style="height:${h * pc}px"><span class="lbl"><b>${esc(name)}</b>${h} cm</span></a>`;')
+script = 'const SIL_PAGE = ' + json.dumps(SIL_PAGE) + ';\n' + script
+scoped += '\n' + P + ' a.toy{cursor:pointer;text-decoration:none;color:inherit}' + P + ' a.toy:hover .lbl b,' + P + ' a.toy:focus-visible .lbl b{color:var(--pink)}'
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
