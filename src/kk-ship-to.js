@@ -42,7 +42,8 @@ class KKShipTo extends HTMLElement {
   }
   disconnectedCallback() { if (this._off) this._off(); this._off = null; }
   attributeChangedCallback(name, o, n) {
-    if (name === 'listening' && n) this._tell();
+    // tell the page code now, and again shortly after (its listener can be registered a moment after it sets `listening`)
+    if (name === 'listening' && n) { this._tell(); setTimeout(() => this._tell(), 600); setTimeout(() => this._tell(), 2500); }
     // the page code answers with the exchange rate for the visitor's currency and the US pricing settings
     if (name === 'pricing' && n) { try { setPricing(JSON.parse(n)); } catch (e) { /* ignore */ } }
   }
