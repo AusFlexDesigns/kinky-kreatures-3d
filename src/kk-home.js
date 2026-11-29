@@ -4,7 +4,7 @@
 // <kk-home part="scale">     every Kreature to scale beside a 375 ml soda can
 // Headings and intro text for each section are normal Wix text (read by search engines); these blocks are the interactive parts.
 // Drawn in the light DOM. Optional attribute us-pricing (JSON) from the page code shows US prices with duty for US visitors.
-import { currentCountry, onCountry, isUs, usPrice } from './ship-to.js';
+import { currentCountry, onCountry, isUs, usPrice, onPricing, localPrice, formatMoney } from './ship-to.js';
 import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 fitEditorSandbox();
@@ -264,6 +264,9 @@ class KKHome extends HTMLElement {
     this._subDone = (ok) => { clearTimeout(this._subTimer); const thx = this.querySelector('#thx'); const btn = this.querySelector('#news button');
       if (btn) btn.disabled = false; if (thx) { thx.textContent = ok ? "Thanks – you're on the list!" : "Sorry, we couldn't sign you up just now. Please try again in a minute."; thx.hidden = false; } };
     try { runPage(BASE, hooks); } catch (e) { console.warn('[kk-home] page script failed', e); }
+    // prices in the visitor's currency (and US duty for the US), worked out from the AUD shelf price
+    const localise = () => this.querySelectorAll('[data-aud]').forEach((el) => { const lp = localPrice(Number(el.dataset.aud)); el.textContent = formatMoney(lp.value, lp.cur, { cents: !lp.converted }) + (lp.converted ? ' ' + lp.cur : ''); });
+    window.__kkLocalise = localise; localise(); this._offP = onPricing(localise);
   }
 
   // ---------- 3D stage ----------

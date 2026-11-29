@@ -75,11 +75,11 @@ export function openPicker() {
     back.className = 'kkst-back';
     back.innerHTML = `<div class="kkst-card" role="dialog" aria-modal="true" aria-labelledby="kkst-h">
       <h2 id="kkst-h">Where are we shipping to?</h2>
-      <p>So we can show you the right prices for your country.</p>
+      <p>So we can show you the right prices, in your currency.</p>
       <label for="kkst-sel">Country</label>
       <select id="kkst-sel">${list.map((c, i) => `${i === TOP.length ? '<option disabled>──────────</option>' : ''}<option value="${c}">${countryName(c)}</option>`).join('')}</select>
       <button type="button">CONTINUE</button>
-      <small>You can change this any time from the top of the page.</small>
+      <small>Prices show in your local currency as a guide; you're charged in AUD at checkout. You can change this any time from the top of the page.</small>
     </div>`;
     const sel = back.querySelector('select');
     sel.value = cur || 'AU';
@@ -112,4 +112,44 @@ export function usPrice(aud, s) {
   const raw = Number(aud) * (1 + (s.dutyRate || 0) + (s.extraRate || 0)) + (s.perItemAud || 0);
   const step = s.roundTo > 0 ? s.roundTo : 0.01;
   return Math.round(Math.ceil(raw / step - 1e-9) * step * 100) / 100;
+}
+
+
+// ---------- currency: every price is shown in the shipping country's currency (checkout is always in AUD) ----------
+export const SITE_CURRENCY = 'AUD';
+const CURRENCY_OF = (() => { const t = {"AED":"AE","AFN":"AF","ALL":"AL","AMD":"AM","AOA":"AO","ARS":"AR","AUD":"AU CC CX KI NF NR TV","AWG":"AW","AZN":"AZ","BAM":"BA","BBD":"BB","BDT":"BD","BGN":"BG","BHD":"BH","BIF":"BI","BMD":"BM","BND":"BN","BOB":"BO","BRL":"BR","BSD":"BS","BWP":"BW","BYN":"BY","BZD":"BZ","CAD":"CA","CDF":"CD","CHF":"CH LI","CLP":"CL","CNY":"CN","COP":"CO","CRC":"CR","CUP":"CU","CVE":"CV","CZK":"CZ","DJF":"DJ","DKK":"DK FO GL","DOP":"DO","DZD":"DZ","EGP":"EG","ERN":"ER","ETB":"ET","EUR":"AD AT AX BE BL CY DE EE ES FI FR GF GP GR HR IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM VA YT","FJD":"FJ","FKP":"FK","GBP":"GB GG IM JE","GEL":"GE","GHS":"GH","GIP":"GI","GMD":"GM","GNF":"GN","GTQ":"GT","GYD":"GY","HKD":"HK","HNL":"HN","HTG":"HT","HUF":"HU","IDR":"ID","ILS":"IL PS","INR":"BT IN","IQD":"IQ","IRR":"IR","ISK":"IS","JMD":"JM","JOD":"JO","JPY":"JP","KES":"KE","KGS":"KG","KHR":"KH","KMF":"KM","KPW":"KP","KRW":"KR","KWD":"KW","KYD":"KY","KZT":"KZ","LAK":"LA","LBP":"LB","LKR":"LK","LRD":"LR","LYD":"LY","MAD":"EH MA","MDL":"MD","MGA":"MG","MKD":"MK","MMK":"MM","MNT":"MN","MOP":"MO","MRU":"MR","MUR":"MU","MVR":"MV","MWK":"MW","MXN":"MX","MYR":"MY","MZN":"MZ","NGN":"NG","NIO":"NI","NOK":"NO SJ","NPR":"NP","NZD":"CK NU NZ PN TK","OMR":"OM","PAB":"PA","PEN":"PE","PGK":"PG","PHP":"PH","PKR":"PK","PLN":"PL","PYG":"PY","QAR":"QA","RON":"RO","RSD":"RS","RUB":"RU","RWF":"RW","SAR":"SA","SBD":"SB","SCR":"SC","SDG":"SD","SEK":"SE","SGD":"SG","SHP":"SH","SLE":"SL","SOS":"SO","SRD":"SR","SSP":"SS","STN":"ST","SYP":"SY","SZL":"SZ","THB":"TH","TJS":"TJ","TMT":"TM","TND":"TN","TOP":"TO","TRY":"TR","TTD":"TT","TWD":"TW","TZS":"TZ","UAH":"UA","UGX":"UG","USD":"AS BQ EC FM GU MH MP PR PW SV TC TL UM US VG VI ZW","UYU":"UY","UZS":"UZ","VES":"VE","VND":"VN","VUV":"VU","WST":"WS","XAF":"CF CG CM GA GQ TD","XCD":"AG AI DM GD KN LC MS VC","XCG":"CW SX","XOF":"BF BJ CI GW ML NE SN TG","XPF":"NC PF WF","YER":"YE","ZAR":"LS NA ZA","ZMW":"ZM"}; const m = {}; for (const [cur, cs] of Object.entries(t)) cs.split(' ').forEach((c) => { m[c] = cur; }); return m; })();
+export const currencyOf = (c) => CURRENCY_OF[String(c || '').toUpperCase()] || SITE_CURRENCY;
+const PKEY = 'kk.pricing';
+const PEVT = 'kk:pricing';
+// What the page code (Velo) tells us: { cur, rate } = AUD→cur from Wix's currency converter, and us = US pricing settings.
+function readPricing() { try { return JSON.parse(localStorage.getItem(PKEY) || 'null') || {}; } catch (e) { return window.__kkPricing || {}; } }
+export function setPricing(p) {
+  const old = readPricing(); const next = { ...old, ...p, rates: { ...(old.rates || {}), ...(p.rates || {}) }, t: Date.now() };
+  window.__kkPricing = next;
+  try { localStorage.setItem(PKEY, JSON.stringify(next)); } catch (e) { /* ok */ }
+  window.dispatchEvent(new CustomEvent(PEVT, { detail: next }));
+}
+export const getPricing = () => window.__kkPricing || readPricing();
+export function onPricing(fn) { const h = () => fn(getPricing()); window.addEventListener(PEVT, h); window.addEventListener(EVT, h); return () => { window.removeEventListener(PEVT, h); window.removeEventListener(EVT, h); }; }
+// AUD shelf price -> what this visitor sees: US duty added for the US zone, then converted to their currency.
+// Returns { aud, value, cur, converted }. Falls back to AUD until the exchange rate is known.
+export function localPrice(aud, country = currentCountry()) {
+  const p = getPricing(); let a = Number(aud);
+  if (isUs(country) && p.us) a = usPrice(a, p.us);
+  const cur = currencyOf(country);
+  if (cur !== SITE_CURRENCY && p.rates && p.rates[cur] > 0) return { aud: a, value: a * p.rates[cur], cur, converted: true };
+  return { aud: a, value: a, cur: SITE_CURRENCY, converted: false };
+}
+const NO_CENTS = new Set(['JPY', 'KRW', 'VND', 'IDR', 'CLP', 'ISK', 'HUF', 'TWD']);
+export function formatMoney(value, cur, { cents = true } = {}) {
+  const whole = NO_CENTS.has(cur) || !cents;
+  let s;
+  try { s = new Intl.NumberFormat('en-AU', { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(whole ? Math.round(value) : value); }
+  catch (e) { s = '$' + Number(value).toFixed(whole ? 0 : 2); }
+  return s.replace(/\.00(?!\d)/, '');
+}
+// "$181.17 USD" style label, plus the AUD amount the card is charged.
+export function priceLabel(aud, opts = {}) {
+  const lp = localPrice(aud, opts.country);
+  return { text: formatMoney(lp.value, lp.cur, opts), cur: lp.cur, converted: lp.converted, audText: formatMoney(lp.aud, SITE_CURRENCY, opts), aud: lp.aud };
 }

@@ -3,7 +3,7 @@
 // Asks first-time visitors where we're shipping to, and lets them change it any time.
 // Tells the page code (Velo) the country with a `kk-ship-to` event, so the cart can be re-priced:
 // the page code sets the `listening` attribute once it is ready, and the element answers with the current country.
-import { currentCountry, onCountry, ensureCountry, openPicker, countryName } from './ship-to.js';
+import { currentCountry, onCountry, ensureCountry, openPicker, countryName, currencyOf, setPricing } from './ship-to.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 fitEditorSandbox();
 
@@ -12,6 +12,8 @@ kk-ship-to{display:inline-flex;align-items:center}
 .kkst-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;cursor:pointer;font:600 13px/1 Montserrat,Arial,sans-serif;white-space:nowrap;
   background:rgba(136,88,237,.16);color:#E4DDF3;border:1px solid rgba(159,125,232,.45)}
 .kkst-chip b{font-weight:800;color:#fff}
+.kkst-cur{font-weight:700;color:#C9B4FF}
+@media (max-width:560px){kk-ship-to[compact] .kkst-chip{padding:0 8px;gap:5px;font-size:12px}}
 .kkst-chip svg{flex:none}
 .kkst-chip:hover{background:rgba(136,88,237,.3)}
 .kkst-chip:focus-visible{outline:3px solid #FF9CC8;outline-offset:2px}
@@ -26,7 +28,7 @@ const PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
 const DOWN = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
 class KKShipTo extends HTMLElement {
-  static get observedAttributes() { return ['listening']; }
+  static get observedAttributes() { return ['listening', 'pricing']; }
 
   connectedCallback() {
     if (!document.getElementById('kkst-chip-css')) {
@@ -39,17 +41,22 @@ class KKShipTo extends HTMLElement {
     if (window.self === window.top) ensureCountry();
   }
   disconnectedCallback() { if (this._off) this._off(); this._off = null; }
-  attributeChangedCallback(name, o, n) { if (name === 'listening' && n) this._tell(); }
+  attributeChangedCallback(name, o, n) {
+    if (name === 'listening' && n) this._tell();
+    // the page code answers with the exchange rate for the visitor's currency and the US pricing settings
+    if (name === 'pricing' && n) { try { setPricing(JSON.parse(n)); } catch (e) { /* ignore */ } }
+  }
 
   _tell() {
     const c = currentCountry();
-    if (c) this.dispatchEvent(new CustomEvent('kk-ship-to', { bubbles: true, detail: { country: c } }));
+    if (c) this.dispatchEvent(new CustomEvent('kk-ship-to', { bubbles: true, detail: { country: c, currency: currencyOf(c) } }));
   }
 
   _render() {
     const c = currentCountry();
     const name = c ? countryName(c) : 'Choose country';
-    this.innerHTML = `<button type="button" class="kkst-chip" aria-label="Shipping to ${name}. Change country">${PIN}<span class="kkst-long">Shipping to <b>${name}</b></span><span class="kkst-short"><b>${c || '—'}</b></span>${DOWN}</button>`;
+    const cur = c ? currencyOf(c) : '';
+    this.innerHTML = `<button type="button" class="kkst-chip" aria-label="Shipping to ${name}${cur ? `, prices in ${cur}` : ''}. Change country">${PIN}<span class="kkst-long">Shipping to <b>${name}</b></span><span class="kkst-short"><b>${c || '—'}</b>${c ? `<span class="kkst-cur"> · ${currencyOf(c)}</span>` : ''}</span>${DOWN}</button>`;
     this.firstElementChild.addEventListener('click', () => openPicker());
   }
 }

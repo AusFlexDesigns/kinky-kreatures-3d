@@ -4,7 +4,7 @@
 // `kk-add-to-cart`, answering on the `cart-status` attribute. Everything is drawn in the light DOM
 // (not a shadow root) so search engines read the product name, description and sections as page text.
 import qrcode from 'qrcode-generator';
-import { currentCountry, onCountry, ensureCountry, openPicker, isUs, usPrice, countryName } from './ship-to.js';
+import { currentCountry, onCountry, ensureCountry, openPicker, isUs, usPrice, countryName, setPricing, getPricing, onPricing, localPrice, formatMoney, SITE_CURRENCY } from './ship-to.js';
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'main';
@@ -564,6 +564,7 @@ class KKProductPage extends HTMLElement {
       window.addEventListener('resize', () => this._fitWidth());
     }
     if (!this._offC) this._offC = onCountry(() => { if (this._rootEl && this._p) this._update(); if (this._ownsCountry) this._tellCountry(); });
+    if (!this._offP) this._offP = onPricing(() => { if (this._rootEl && this._p) this._update(); });
     // The header's "Shipping to" button asks first-time visitors; without it, this page asks.
     if (!document.querySelector('kk-ship-to')) ensureCountry();
     if (this.getAttribute('product')) this._load();
@@ -579,13 +580,14 @@ class KKProductPage extends HTMLElement {
   }
   get _isUS() { return !!this._usp && isUs(currentCountry()); }
 
-  disconnectedCallback() { if (this._ro) this._ro.disconnect(); this._ro = null; if (this._offC) this._offC(); this._offC = null; }
+  disconnectedCallback() {
+    if (this._offP) { this._offP(); this._offP = null; } if (this._ro) this._ro.disconnect(); this._ro = null; if (this._offC) this._offC(); this._offC = null; }
 
   attributeChangedCallback(name, oldV, newV) {
     if (oldV === newV || !newV) return;
     if (name === 'product' && this.isConnected) this._load();
     if (name === 'cart-status') this._cartStatus(newV);
-    if (name === 'us-pricing') { this._uspCache = undefined; if (this._rootEl && this._p) this._update(); }
+    if (name === 'us-pricing') { this._uspCache = undefined; if (this._usp) setPricing({ us: this._usp }); if (this._rootEl && this._p) this._update(); }
     if (name === 'listening' && this._ownsCountry) this._tellCountry();
   }
 
@@ -1051,13 +1053,16 @@ class KKProductPage extends HTMLElement {
     const price = $(r, '[data-price]'), pay = $(r, '[data-pay]');
     if (v) {
       // US visitors: one price with US import duty included (the cart charges the same price)
-      const us = this._isUS;
-      const fmt = (n) => money('$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-      const now = us ? fmt(usPrice(v.price, this._usp)) : money(v.formatted);
-      const was = v.compareAt && v.compareAt > v.price ? (us ? fmt(usPrice(v.compareAt, this._usp)) : money(v.compareAtFormatted)) : '';
+      // Shown in the shipping country's currency (US: import duty included first); the card is charged in AUD.
+      if (this._usp && !getPricing().us) setPricing({ us: this._usp });
+      const lp = localPrice(v.price), lw = v.compareAt && v.compareAt > v.price ? localPrice(v.compareAt) : null;
+      const now = formatMoney(lp.value, lp.cur), was = lw ? formatMoney(lw.value, lw.cur) : '';
       this._nowLabel = now;
-      price.innerHTML = `${esc(now)}${was ? `<s>${esc(was)}</s>` : ''} <small>${esc(this._p.currency || '')}</small>`;
-      pay.textContent = `or 4 interest-free payments of ${now.replace(/[\d.,]+/, (n) => (Number(n.replace(/,/g, '')) / 4).toFixed(2))} with Afterpay or PayPal`;
+      price.innerHTML = `${esc(now)}${was ? `<s>${esc(was)}</s>` : ''} <small>${esc(lp.cur)}</small>`;
+      const audNow = formatMoney(lp.aud, SITE_CURRENCY);
+      pay.innerHTML = lp.converted
+        ? `Charged in AUD at checkout: <b>A${esc(audNow)}</b> · or 4 interest-free payments of A${esc(formatMoney(lp.aud / 4, SITE_CURRENCY))} with Afterpay or PayPal`
+        : `or 4 interest-free payments of ${esc(formatMoney(lp.aud / 4, SITE_CURRENCY))} with Afterpay or PayPal`;
     } else { price.textContent = 'Unavailable'; pay.textContent = ''; }
     const ship = $(r, '[data-ship]');
     if (ship) {
