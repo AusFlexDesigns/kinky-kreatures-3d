@@ -252,7 +252,8 @@ const CSS = `
 .kkp-picker[hidden]{display:none}
 .kkp-pk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .kkp-pk-head p{font:800 13px/1.2 Montserrat,Arial,sans-serif;letter-spacing:1.2px}
-.kkp-count{font:800 12px/1 Montserrat,Arial,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(159,125,232,.25)}
+.kkp-count{flex:none;white-space:nowrap;font:800 12px/1 Montserrat,Arial,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(159,125,232,.25)}
+.kkp-pk-head>div{flex:none}.kkp-pk-head p{min-width:0}.kkp-ghost{white-space:nowrap}
 .kkp-count.full{background:#fff;color:#0B0614}
 .kkp-ghost{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:transparent}
 .kkp-grp{font:700 11px/1.2 Montserrat,Arial,sans-serif;letter-spacing:1.5px;color:var(--soft2);text-transform:uppercase}
