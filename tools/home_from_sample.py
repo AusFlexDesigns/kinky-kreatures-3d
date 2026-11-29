@@ -284,6 +284,12 @@ script = script.replace(old_toy, 'return `<a class="toy" href="${SHOP}${SIL_PAGE
 script = 'const SIL_PAGE = ' + json.dumps(SIL_PAGE) + ';\n' + script
 scoped += '\n' + P + ' a.toy{cursor:pointer;text-decoration:none;color:inherit}' + P + ' a.toy:hover .lbl b,' + P + ' a.toy:focus-visible .lbl b{color:var(--pink)}'
 
+# 18. Colour dots in "Pour it your way" use William's tuned swatch colours (same as the product pages, 29 Nov).
+for a, b in [("['Red', '#B3202E']", "['Red', '#FF1F22']"), ("['Green', '#2E9E4F']", "['Green', '#41BE41']"), ("['Pink', '#F05497'], ['Yellow', '#F2C531']", "['Pink', '#FE4DA3'], ['Yellow', '#F2C531']"),
+             ("[['Pink', '#F05497'], ['Yellow', '#F9F25C'], ['Orange', '#FBA748'], ['Green', '#A1DD33'], ['Blue', '#34D0EF']]", "[['Pink', '#FF006F'], ['Yellow', '#FFF200'], ['Orange', '#FF8800'], ['Green', '#A6FF00'], ['Blue', '#00D5FF']]")]:
+    assert script.count(a) == 1, a
+    script = script.replace(a, b)
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')

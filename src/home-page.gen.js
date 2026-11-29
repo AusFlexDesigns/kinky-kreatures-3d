@@ -130,9 +130,9 @@ drawScale(curSz);
 }
 
 // ---------- colour families ----------
-const FAM = [['Solid', [['Black', '#1E1A26'], ['White', '#E8E2DA'], ['Violet', '#4B2BB8'], ['Purple', '#7A3FC9'], ['Red', '#B3202E'], ['Blue', '#1F4FD1'], ['Aqua', '#1A8FA3'], ['Green', '#2E9E4F'], ['Pink', '#F05497'], ['Yellow', '#F2C531']], ''],
+const FAM = [['Solid', [['Black', '#1E1A26'], ['White', '#E8E2DA'], ['Violet', '#4B2BB8'], ['Purple', '#7A3FC9'], ['Red', '#FF1F22'], ['Blue', '#1F4FD1'], ['Aqua', '#1A8FA3'], ['Green', '#41BE41'], ['Pink', '#FE4DA3'], ['Yellow', '#F2C531']], ''],
   ['Glitter', [['Black', '#191723'], ['White', '#E8DBD3'], ['Silver', '#979296'], ['Red', '#AB2530'], ['Blue', '#142F9A'], ['Aqua', '#1A6372'], ['Purple', '#9E2F96'], ['Hot pink', '#941E58'], ['Gold', '#C6A627'], ['Neon pink', '#B10C6E']], 'gl'],
-  ['Fluorescent', [['Pink', '#F05497'], ['Yellow', '#F9F25C'], ['Orange', '#FBA748'], ['Green', '#A1DD33'], ['Blue', '#34D0EF']], ''],
+  ['Fluorescent', [['Pink', '#FF006F'], ['Yellow', '#FFF200'], ['Orange', '#FF8800'], ['Green', '#A6FF00'], ['Blue', '#00D5FF']], ''],
   ['UV · glows in the dark', [['Pink', '#FE447E'], ['Yellow', '#D5E020'], ['Orange', '#F6941E'], ['Green', '#89D600'], ['Blue', '#00AFF0']], 'uv']];
 document.getElementById('fam').innerHTML = FAM.map(([n, list, cls]) => `<div><h3>${esc(n)}</h3><div class="dots">${list.map(([cn, c]) => `<span class="dot ${cls}" style="background-color:${c};color:${c}" role="img" aria-label="${esc(n + ' ' + cn)}" title="${esc(n + ' ' + cn)}"></span>`).join('')}</div></div>`).join('');
 
