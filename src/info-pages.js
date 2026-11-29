@@ -43,6 +43,14 @@ const ICON = {
   gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9S9.5 3.5 7 5.5 9 9 12 9zm0 0s2.5-5.5 5-3.5S15 9 12 9z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   infinity: '<path d="M7 9c-3 0-4 1.5-4 3s1 3 4 3 7-6 10-6 4 1.5 4 3-1 3-4 3-7-6-10-6z"/>',
+  cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  gem: '<path d="M6 4h12l4 5-10 11L2 9z"/><path d="M2 9h20M9 4l3 16 3-16"/>',
+  heart: '<path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.4 3.9 4.5 7 4.5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.1 0 5.4 2.9 4.2 6.2C19.5 15.4 12 20 12 20z"/>',
+  vote: '<path d="M4 20h16"/><rect x="6" y="4" width="12" height="12" rx="2"/><path d="M9 10l2 2 4-4"/>',
+  truck: '<path d="M2 7h11v9H2zM13 10h4l4 3.5V16h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  pin: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   palette: '<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
 };
 const svg = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -194,3 +202,118 @@ class KKGift extends HTMLElement {
   }
 }
 if (!customElements.get('kk-gift')) customElements.define('kk-gift', KKGift);
+
+// ---------------------------------------------------------------- Why Kinky Kreatures
+const ASSET_BASE = (() => { const sc = document.querySelector('script[src*="/dist/kk-site"]'); const src = (sc && sc.src) || (document.currentScript && document.currentScript.src) || '';
+  return /\/dist\/kk-site/.test(src) ? src.replace(/dist\/kk-site.*$/, '') : 'https://cdn.jsdelivr.net/gh/AusFlexDesigns/kinky-kreatures-3d@main/'; })();
+const WHY = [
+  ['palette', 'Make it yours', 'Choose the colour, size, density and base. Our toys are some of the most customisable you’ll find, so you get the Kreature that’s right for you.'],
+  ['cube', 'See it in 3D and AR', 'Spin every Kreature in 3D and see it in your own room with augmented reality before you buy – with all the details you need to choose.'],
+  ['shield', 'Certified body safe', 'Every Kreature is 100% platinum-cured silicone, certified skin safe and vegan, so you can play without worrying about your health.'],
+  ['gem', 'Detail you can feel', 'Premium quality and some of the most detailed adult toys on the market – sculpted in-house and hand-poured to order.'],
+  ['heart', 'Made by people who get it', 'Kinky Kreatures is run by people who understand and enjoy fantasy kink. Every Kreature is made for our community, by our community.'],
+  ['vote', 'You choose what’s next', 'We care what you think. Vote on our website or tell us on social media which Kreatures you want to see next.'],
+  ['truck', 'Discreet, reliable shipping', 'Plain, unmarked packaging, sent with Australia Post and DHL. We use eco-friendly packaging wherever we can and keep to strict hygiene standards.'],
+  ['pin', 'Australian Made & Owned', 'Approved Australian Made, and made in Brisbane, Queensland. Prices are in AUD with no import fees for Aussies – and we ship worldwide.'],
+  ['chat', 'Real help, fast', 'Quick replies, honest advice and a smooth checkout, so you can buy with confidence.'],
+];
+const WHY_CSS = `
+kk-why{display:block}
+.kki .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:34px;max-width:900px}
+.kki .stats div{padding:16px 18px;border-radius:18px;background:rgba(22,14,42,.75);border:1px solid var(--line)}
+.kki .stats b{display:block;font-family:var(--h);font-weight:900;font-size:26px;line-height:1.1;color:#fff}
+.kki .stats span{display:block;color:var(--soft);font-size:14px;margin-top:4px;line-height:1.35}
+.kki .stats .star{color:#FFC64D;font-size:20px}
+.kki .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.kki .wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.kki .wcard{position:relative;border-radius:22px;padding:2px;background:linear-gradient(160deg,var(--line2),rgba(159,125,232,.08) 50%,var(--line2))}
+.kki .wcard>div{height:100%;border-radius:20px;background:linear-gradient(180deg,var(--card2),var(--card));padding:24px 22px 26px}
+.kki .wcard h3{margin:16px 0 8px;font-size:18px}
+.kki .wcard p{margin:0;color:var(--text);font-size:16px}
+.kki .wcard .aum{position:absolute;top:22px;right:22px;width:46px;height:auto}
+.kki .cta{border-radius:26px;padding:clamp(28px,4vw,48px);background:linear-gradient(120deg,#2a1260,#4B23A1 55%,#6a2c9e);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.kki .cta p{margin:10px 0 0;color:#eee6ff;max-width:56ch}
+.kki .cta .acts{margin:0}
+.kki .cta .btn{background:#fff;color:#2a1260}.kki .cta .btn:hover{background:#efe8ff}
+.kki .cta .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+@media (max-width:900px){.kki .wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kki .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.kki{font-size:16px}.kki .lede{font-size:16px}.kki .wgrid{grid-template-columns:minmax(0,1fr);gap:14px}.kki .stats b{font-size:22px}.kki .acts .btn,.kki .cta .acts{width:100%}}
+`;
+class KKWhy extends HTMLElement {
+  connectedCallback() {
+    if (this._done) return; this._done = true;
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-why-style', WHY_CSS); fullWidth(this);
+    this.innerHTML = `<div class="kki">
+<section class="top" aria-labelledby="kkw-h"><div class="wrap">
+  <p class="eyebrow">Our story</p>
+  <h1 id="kkw-h">Why Kinky <em>Kreatures?</em></h1>
+  <p class="lede">We’re an indie fantasy toy maker in Brisbane, Queensland, and Australia’s only Australian Made Certified adult toy company. Every Kreature is designed in-house and hand-poured to order – cute, fun and playful enough to sit on any bedroom shelf, and only recognisable to those already in the community.</p>
+  <p class="lede">Our goal is simple: help you express your inner Kreature, and build a community where like-minded people feel they belong.</p>
+  <div class="stats">
+    <div><b>4.9 <span class="star" style="display:inline">★</span></b><span>from 97 reviews</span></div>
+    <div><b>2–5 days</b><span>made to order and shipped</span></div>
+    <div><b>100%</b><span>platinum silicone, body safe</span></div>
+    <div><b>Worldwide</b><span>discreet shipping</span></div>
+  </div>
+  <div class="acts"><a class="btn" href="/shop-kinky-kreatures">Shop the Kreatures</a><a class="btn ghost" href="/body-safe-certified">Body safe certified</a></div>
+</div></section>
+<section class="band" aria-labelledby="kkw-g"><div class="wrap">
+  <p class="eyebrow">Nine reasons</p><h2 id="kkw-g">Why our community chooses us</h2>
+  <div class="wgrid">${WHY.map(([ic, t, d]) => `<article class="wcard"><div>${svg(ic, 'ico')}${ic === 'pin' ? `<img class="aum" src="${ASSET_BASE}assets/home/img/australian-made.webp" alt="Australian Made logo" width="400" height="358" loading="lazy">` : ''}<h3>${t}</h3><p>${d}</p></div></article>`).join('')}</div>
+</div></section>
+<section class="band" style="padding-top:0" aria-label="Support"><div class="wrap"><div class="cta">
+  <div><h2>Every order helps us create</h2><p>Supporting Kinky Kreatures lets an independent Australian maker bring new ideas to life. Tell us what you’d love to see next.</p></div>
+  <div class="acts"><a class="btn" href="/shop-kinky-kreatures">Shop the Kreatures</a><a class="btn ghost" href="/blog">Vote for the next Kreature</a></div>
+</div></div></section>
+</div>`;
+  }
+}
+if (!customElements.get('kk-why')) customElements.define('kk-why', KKWhy);
+
+// ---------------------------------------------------------------- Blog
+// <kk-blog> is the intro band on the blog feed. The Wix Blog widgets (feed and post pages) are restyled with the CSS below.
+const BLOG_CSS = `
+kk-blog{display:block}
+[data-hook="feed-page-root"],[data-hook="post-page-root"]{--kkl:rgba(159,125,232,.42)}
+[data-hook="feed-page-root"] nav[class*="blog-header"] a,[data-hook="post-page-root"] nav[class*="blog-header"] a{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;font-size:13px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#C9B4FF!important}
+[data-hook="feed-page-root"] [data-hook="search-input"],[data-hook="post-page-root"] [data-hook="search-input"]{color:#C9B4FF!important}
+[data-hook="feed-page-root"] [data-hook="item-container"]{border-radius:22px!important;overflow:hidden!important;outline:1.5px solid var(--kkl);outline-offset:-1.5px;background:linear-gradient(180deg,#160E2A,#0F0A1C)!important;transition:transform .2s,outline-color .2s,box-shadow .2s}
+[data-hook="feed-page-root"] [data-hook="item-container"]:hover{transform:translateY(-3px);outline-color:#C9B4FF;box-shadow:0 18px 50px rgba(136,88,237,.25)}
+[data-hook="feed-page-root"] [data-hook="post-list-item"]{background:transparent!important;border-color:transparent!important}
+[data-hook="feed-page-root"] [data-hook="post-title"],[data-hook="feed-page-root"] [data-hook="post-title"] *{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.005em!important;line-height:1.15!important;color:#fff!important}
+[data-hook="feed-page-root"] [data-hook="post-description"],[data-hook="feed-page-root"] [data-hook="post-description"] *{font-family:Assistant,Arial,sans-serif!important;color:#C8BFDB!important;font-size:16px!important;line-height:1.5!important}
+[data-hook="feed-page-root"] [data-hook="user-name"],[data-hook="feed-page-root"] [data-hook="time-ago"],[data-hook="feed-page-root"] [data-hook="time-to-read"],[data-hook="post-page-root"] [data-hook="user-name"],[data-hook="post-page-root"] [data-hook="time-ago"],[data-hook="post-page-root"] [data-hook="time-to-read"]{font-family:Assistant,Arial,sans-serif!important;color:#C9B4FF!important}
+[data-hook="feed-page-root"] [data-hook="post-stats"] *,[data-hook="post-page-root"] [data-hook="post-stats"] *{font-family:Assistant,Arial,sans-serif!important;color:#C8BFDB!important}
+[data-hook="feed-page-root"] [data-hook="like-button"] svg,[data-hook="post-page-root"] [data-hook="like-button"] svg{color:#FF7AB6!important;fill:currentColor}
+[data-hook="post-page-root"] article[data-hook="post"]{border-radius:26px!important;border:1.5px solid var(--kkl)!important;background:linear-gradient(180deg,#130C24,#0A0614 320px)!important}
+[data-hook="post-page-root"] [data-hook="post-title"] h1,[data-hook="post-page-root"] [data-hook="post-title"] h1 *{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif!important;font-weight:900!important;font-size:clamp(28px,3.6vw,42px)!important;line-height:1.08!important;letter-spacing:-.01em!important;color:#fff!important}
+[data-hook="post-page-root"] [data-hook="post-description"] :is(p,li,span){font-family:Assistant,"Helvetica Neue",Arial,sans-serif!important;font-size:18px!important;line-height:1.6!important;color:#E4DDF3!important}
+[data-hook="post-page-root"] [data-hook="post-description"] :is(strong,b){color:#fff!important}
+[data-hook="post-page-root"] [data-hook="post-description"] :is(h2,h3,h4),[data-hook="post-page-root"] [data-hook="post-description"] :is(h2,h3,h4) *{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;color:#fff!important}
+[data-hook="post-page-root"] [data-hook="post-description"] a,[data-hook="post-page-root"] [data-hook="post-description"] a *{color:#C9B4FF!important}
+[data-hook="post-page-root"] [data-hook="post-description"] li::marker{color:#C9B4FF}
+[data-hook="post-page-root"] [data-hook="recent-posts"] h2,[data-hook="post-page-root"] [data-hook="recent-posts"] h2 *{font-family:Montserrat,Arial,sans-serif!important;font-weight:900!important;text-transform:uppercase;letter-spacing:.02em!important}
+[data-hook="post-page-root"] [data-hook="recent-post-list-item"]{border-radius:18px!important;overflow:hidden!important;border:1.5px solid var(--kkl)!important;background:#0F0A1C!important}
+[data-hook="post-page-root"] [data-hook="recent-post__title"],[data-hook="post-page-root"] [data-hook="recent-post__title"] *{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;color:#fff!important}
+@media (max-width:640px){[data-hook="feed-page-root"] [data-hook="item-container"],[data-hook="post-page-root"] article[data-hook="post"]{border-radius:18px!important}}
+`;
+addStyle('kk-blog-style', BLOG_CSS);
+const BLOG_HERO_CSS = `.kki.blog .top .wrap{padding-block:clamp(44px,6vw,80px) clamp(28px,4vw,48px)}
+.kki .tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding:0;list-style:none}
+.kki .tags a{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line2);font-family:var(--h);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#fff}
+.kki .tags a:hover{border-color:var(--lav);background:rgba(136,88,237,.14)}
+@media (max-width:640px){.kki.blog .lede{font-size:16px}}`;
+class KKBlog extends HTMLElement {
+  connectedCallback() {
+    if (this._done) return; this._done = true;
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-blog-hero-style', BLOG_HERO_CSS); fullWidth(this);
+    this.innerHTML = `<div class="kki blog">
+<section class="top" aria-labelledby="kkb-h"><div class="wrap">
+  <p class="eyebrow">News, drops &amp; guides</p>
+  <h1 id="kkb-h">Fantasy sex <em>blog</em></h1>
+  <p class="lede">New Kreature drops, collection launches and everything you need to know about fantasy silicone toys – straight from our Brisbane workshop.</p>
+  <ul class="tags"><li><a href="/shop-kinky-kreatures">Shop the Kreatures</a></li><li><a href="/silicone-toy-care">Toy care</a></li><li><a href="/body-safe-certified">Body safe</a></li></ul>
+</div></section></div>`;
+  }
+}
+if (!customElements.get('kk-blog')) customElements.define('kk-blog', KKBlog);
