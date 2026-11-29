@@ -244,6 +244,12 @@ class KKHome extends HTMLElement {
     const fit = () => { const vw = document.documentElement.clientWidth; this.style.width = vw + 'px'; this.style.marginLeft = '0px';
       const left = this.getBoundingClientRect().left; this.style.marginLeft = (-left) + 'px'; };
     fit(); window.addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement);
+    // Wix gives the element's box and its section a fixed minimum height (whatever the editor measured);
+    // let them shrink to the page's real height so there's no empty band before the footer.
+    const unpin = () => { let n = this.parentElement;
+      for (let i = 0; n && i < 8; i++, n = n.parentElement) { if (/^(BODY|HTML|MAIN)$/.test(n.tagName) || n.id === 'PAGES_CONTAINER' || n.id === 'SITE_PAGES') break;
+        n.style.minHeight = '0px'; if (n.tagName === 'SECTION') { n.style.height = 'auto'; break; } } };
+    unpin(); setTimeout(unpin, 1500);
     loadViewer().catch((e) => console.warn('[kk-home] viewer failed', e));
     // newsletter: the page code (Velo) listens for kk-subscribe and answers with the subscribe-result attribute
     const hooks = { subscribe: (form) => {
