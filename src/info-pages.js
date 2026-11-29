@@ -51,6 +51,14 @@ function addStyle(id, css) {
   if (document.getElementById(id)) return;
   const st = document.createElement('style'); st.id = id; st.textContent = css; document.head.appendChild(st);
 }
+// Wix places custom elements in its 980 px grid; stretch to the full window width (same as the header strip and footer).
+function fullWidth(el) {
+  el.style.minHeight = '0px';
+  if (window.self !== window.top) return; // Wix editor sandbox: keep the element's own box
+  const fit = () => { const vw = document.documentElement.clientWidth; el.style.width = vw + 'px'; el.style.marginLeft = '0px';
+    el.style.marginLeft = (-el.getBoundingClientRect().left) + 'px'; };
+  fit(); window.addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement); setTimeout(fit, 1200);
+}
 function addLd(id, data) {
   if (document.getElementById(id) || window.self !== window.top) return;
   const s = document.createElement('script'); s.type = 'application/ld+json'; s.id = id; s.textContent = JSON.stringify(data); document.head.appendChild(s);
@@ -96,7 +104,7 @@ kk-care{display:block}
 class KKCare extends HTMLElement {
   connectedCallback() {
     if (this._done) return; this._done = true;
-    addStyle('kk-info-style', BASE_CSS); addStyle('kk-care-style', CARE_CSS);
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-care-style', CARE_CSS); fullWidth(this);
     this.innerHTML = `<div class="kki">
 <section class="top" aria-labelledby="kkc-h"><div class="wrap">
   <p class="eyebrow">Look after your Kreature</p>
@@ -161,7 +169,7 @@ kk-gift{display:block}
 class KKGift extends HTMLElement {
   connectedCallback() {
     if (this._done) return; this._done = true;
-    addStyle('kk-info-style', BASE_CSS); addStyle('kk-gift-style', GIFT_CSS);
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-gift-style', GIFT_CSS); fullWidth(this);
     this.innerHTML = `<div class="kki gift">
 <section class="top" aria-labelledby="kkg-h"><div class="wrap">
   <p class="eyebrow">Gift cards</p>
