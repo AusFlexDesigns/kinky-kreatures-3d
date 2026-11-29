@@ -66,6 +66,7 @@ kk-cart-note .kkcn svg{flex:none;width:22px;height:22px;color:#C9B4FF;margin-top
 kk-cart-note .kkcn b{color:#fff}kk-cart-note .kkcn .big{font:800 15px/1.3 Montserrat,Arial,sans-serif;color:#fff;display:block;margin-bottom:2px}
 kk-cart-note .kkcn .us{color:#FF9CC8;font-weight:600}
 kk-cart-note[compact]{display:block;height:100%}kk-cart-note[compact] .kkcn{border:0;border-radius:0;background:#fff;color:#3a3348;padding:10px 0 8px 20px;font-size:12px;line-height:1.35;height:100%;box-sizing:border-box;align-items:center}kk-cart-note[compact] .kkcn b{color:#160E2A}kk-cart-note[compact] .kkcn .big{color:#160E2A;font-size:13.5px;margin-bottom:1px}kk-cart-note[compact] .kkcn svg{display:none}
+kk-cart-note[compact]{container-type:inline-size}@container (max-width:330px){kk-cart-note[compact] .kkcn{padding:8px 0 6px 16px;font-size:11.5px;line-height:1.3}kk-cart-note[compact] .kkcn .big{font-size:12.5px}}
 @media (max-width:760px){kk-cart-note .kkcn{font-size:12.5px;padding:10px 12px;gap:9px}kk-cart-note .kkcn .big{font-size:13px}kk-cart-note .kkcn svg{width:18px;height:18px}}`;
 const AUD = (v) => 'A$' + Number(v).toFixed(2);
 class KKCartNote extends HTMLElement {
@@ -86,7 +87,7 @@ class KKCartNote extends HTMLElement {
     const tot = Number(this.getAttribute('aud-total'));
     if (this.hasAttribute('compact')) {
       const sub = tot > 0 && rate > 0 ? `${AUD(tot)} is about <b>${formatMoney(tot * rate, showCur)} ${showCur}</b> – same as our product pages.` : `Same amounts as the ${showCur} prices on our product pages.`;
-      this.innerHTML = `<div class="kkcn" role="note"><svg></svg><div><span class="big">Your cart is in Australian dollars (AUD)</span>${sub}</div></div>`;
+      this.innerHTML = `<div class="kkcn" role="note"><svg></svg><div><span class="big">Prices in Australian dollars (AUD)</span>${sub}</div></div>`;
       this.dispatchEvent(new CustomEvent('kk-cart-note', { detail: { show: true }, bubbles: true }));
       return;
     }
