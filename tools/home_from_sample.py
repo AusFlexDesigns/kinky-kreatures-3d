@@ -90,8 +90,17 @@ for slug, name, sub, price in plist:
     label = sub if name == 'Tentacle' else name
     hero.append([m, label, sub if name != 'Tentacle' else 'Tentacle', int(price), slug])
 assert len(hero) >= 18, f'only {len(hero)} 3D Kreatures found'
+# William: Kaden goes last in the picker
+hero = [h for h in hero if h[4] != 'kaden-the-dragon-tail'] + [h for h in hero if h[4] == 'kaden-the-dragon-tail']
+assert hero[-1][4] == 'kaden-the-dragon-tail'
 script, n = re.subn(r"const HERO = \[.*?\]\];", 'const HERO = ' + json.dumps(hero) + ';', script, count=1, flags=re.S); assert n == 1, 'HERO list not found'
 scoped += '\n' + P + ' .panel .prow.choose{display:block;padding-top:6px}' + P + ' .panel .prow.choose .btn{display:flex;width:100%}' + '@media (max-width:560px){' + P + ' .panel .prow.choose .btn{font-size:13px;padding:0 12px;white-space:nowrap;min-height:46px}}'
+
+# 3. Prices follow the visitor's shipping country/currency (kk-home localises every [data-aud] amount).
+main = re.sub(r'>([^<]*)<', lambda m: '>' + re.sub(r'\$(\d+(?:\.\d\d)?)', r'<span data-aud="\1">$\1</span>', m.group(1)) + '<', main)
+script, n = re.subn(r"document\.getElementById\('npSub'\)\.textContent = `\$\{h\[2\]\} · from \$\$\{h\[3\]\}`;",
+                    "document.getElementById('npSub').innerHTML = `${esc(h[2])} · from <span data-aud=\"${h[3]}\">$${h[3]}</span>`; if (window.__kkLocalise) window.__kkLocalise();", script)
+assert n == 1, 'hero price line not found'
 
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
