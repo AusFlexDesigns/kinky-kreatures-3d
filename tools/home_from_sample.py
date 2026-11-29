@@ -257,6 +257,11 @@ script = script.replace("$('arDims').textContent = cm ? `${cm} cm long` : '';", 
 assert "$('arPage').href" in script and 's.label ?' in script, 'AR size text'
 scoped += '\n' + P + ' .artip a{color:var(--lav);font-weight:700}' + P + ' .artip+.artip{margin-top:4px}'
 
+# 12. Phones/tablets (one column): the 3D picker sits straight under the buttons, above the rating and trust list (William, 29 Nov).
+scoped += ('\n@media (max-width:980px){' + P + ' .hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}'
+           + P + ' .hero .wrap>div:first-child{display:contents}' + P + ' .hero .stagebox{order:1;margin-top:28px;width:100%}'
+           + P + ' .hero .proof,' + P + ' .hero .trust{order:2}' + P + ' .hero .proof{margin-top:26px}}')
+
 main = main.replace('src="img/', 'src="__BASE__assets/home/img/').replace('assets="./models/"', 'assets="__MODELS__"')
 assert 'img/' not in main.replace('__BASE__assets/home/img/', ''), 'unreplaced img path in markup'
 script = (script.replace('`img/kreatures/', '`${__B}assets/kreatures/')
