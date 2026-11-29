@@ -1,0 +1,183 @@
+// Info pages in the new site style (Wix custom elements, loaded with kk-site.js):
+// <kk-care>  the whole Toy Care page (/silicone-toy-care)
+// <kk-gift>  the intro band on the Gift Card page (/gift-card), plus a restyle of Wix's gift card widget below it
+// Look and colours follow the approved home page design (design/home-sample.html).
+import { currentCountry, onCountry, currencyOf, SITE_CURRENCY } from './ship-to.js';
+
+const BASE_CSS = `
+.kki{--ink:#060506;--card:#0F0A1C;--card2:#160E2A;--line:rgba(159,125,232,.24);--line2:rgba(159,125,232,.45);--lav:#C9B4FF;--soft:#C8BFDB;--text:#E4DDF3;--btn:#8858ED;--pink:#FF7AB6;--green:#6BE39A;--h:Montserrat,"Helvetica Neue",Arial,sans-serif;
+  display:block;background:var(--ink);color:#fff;font:17px/1.55 Assistant,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.kki *{box-sizing:border-box;min-width:0}
+.kki a{color:inherit}
+.kki h1,.kki h2,.kki h3{font-family:var(--h);margin:0;line-height:1.05;text-wrap:balance}
+.kki h1{font-size:clamp(40px,6vw,76px);font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+.kki h1 em{font-style:normal;background:linear-gradient(90deg,#C9B4FF,#FF7AB6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kki h2{font-size:clamp(28px,3.6vw,42px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+.kki h3{font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.kki .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.kki .band{padding:clamp(48px,6vw,88px) 0}
+.kki .eyebrow{font-family:var(--h);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lav);margin:0 0 12px}
+.kki .lede{color:var(--soft);max-width:60ch;margin:16px 0 0;font-size:18px}
+.kki .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--btn);color:#fff;font-family:var(--h);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:transform .15s,background .15s}
+.kki .btn:hover{background:#9a6cff;transform:translateY(-2px)}
+.kki .btn.ghost{background:transparent;border:2px solid var(--line2)}
+.kki .btn.ghost:hover{border-color:var(--lav);background:rgba(136,88,237,.12)}
+.kki a:focus-visible,.kki .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.kki .top{position:relative;overflow:hidden;background:radial-gradient(60% 90% at 85% 0%,rgba(136,88,237,.34),transparent 70%),radial-gradient(40% 70% at 0% 100%,rgba(255,122,182,.14),transparent 70%),var(--ink);border-bottom:1px solid var(--line)}
+.kki .top .wrap{padding-block:clamp(48px,7vw,96px) clamp(40px,5vw,64px)}
+.kki .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+.kki .pills li{display:flex;align-items:center;gap:9px;padding:9px 16px 9px 10px;border-radius:999px;background:rgba(136,88,237,.14);border:1px solid var(--line);font-weight:600;color:var(--text);font-size:15px}
+.kki .pills svg{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:rgba(136,88,237,.3);color:var(--lav)}
+.kki .ico{width:52px;height:52px;padding:12px;border-radius:16px;background:rgba(136,88,237,.18);color:var(--lav);flex:none}
+`;
+
+const ICON = {
+  soap: '<path d="M7 11h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/><circle cx="17" cy="4" r="1.5"/><circle cx="20.5" cy="7" r="1"/>',
+  towel: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 4a3 3 0 0 0-3 3v2h3"/><path d="M9 14h6M9 17h6"/>',
+  boil: '<path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20"/><path d="M8 7c0-1.5 1.5-1.5 1.5-3M12 7c0-1.5 1.5-1.5 1.5-3M16 7c0-1.5 1.5-1.5 1.5-3"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  eye: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/><path d="M11 8v3l2 1.5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  cross: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9S9.5 3.5 7 5.5 9 9 12 9zm0 0s2.5-5.5 5-3.5S15 9 12 9z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  infinity: '<path d="M7 9c-3 0-4 1.5-4 3s1 3 4 3 7-6 10-6 4 1.5 4 3-1 3-4 3-7-6-10-6z"/>',
+  palette: '<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+};
+const svg = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+function addStyle(id, css) {
+  if (document.getElementById(id)) return;
+  const st = document.createElement('style'); st.id = id; st.textContent = css; document.head.appendChild(st);
+}
+function addLd(id, data) {
+  if (document.getElementById(id) || window.self !== window.top) return;
+  const s = document.createElement('script'); s.type = 'application/ld+json'; s.id = id; s.textContent = JSON.stringify(data); document.head.appendChild(s);
+}
+
+// ---------------------------------------------------------------- Toy Care
+const CARE = [
+  ['soap', 'Cleaning', 'Wash your Kreature before and after every use with warm water and a mild soap. Skip harsh chemicals like alcohol or bleach – they can damage the surface of the silicone.'],
+  ['towel', 'Drying', 'Dry it thoroughly with a soft, clean towel, or let it air-dry. Make sure all the moisture is gone so bacteria can’t grow.'],
+  ['boil', 'Disinfecting', 'Sharing with a partner? Disinfect before and after. Wash it with mild soap and water, then submerge it in boiling water for 3 minutes. Our platinum silicone handles the heat.'],
+  ['drop', 'Lubricants', 'Always use a water-based lube. Silicone-based lubes can damage silicone toys and make them break down over time.'],
+  ['box', 'Storage', 'Keep your Kreatures somewhere cool and dry – not in a plastic bag or airtight box, which traps moisture and can grow mould. They’re UV stable, so sunlight won’t discolour them, and they can be stored touching each other without bonding.'],
+  ['eye', 'Inspect', 'Check your Kreatures regularly for wear. If you find a crack or tear, stop using that toy, as damaged silicone can cause discomfort or injury.'],
+];
+const DO = ['Warm water and mild soap, before and after use', 'Dry thoroughly with a clean towel', 'Boil for 3 minutes to disinfect', 'Water-based lube only', 'Store somewhere cool and dry'];
+const DONT = ['Alcohol, bleach or other harsh chemicals', 'Silicone-based lube', 'Plastic bags or airtight boxes', 'Storing them touching other brands’ toys – lower-quality silicone can melt onto them', 'Using a toy that’s cracked or torn'];
+
+const CARE_CSS = `
+kk-care{display:block}
+.kki .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.kki .ccard{position:relative;border-radius:22px;padding:2px;background:linear-gradient(160deg,var(--line2),rgba(159,125,232,.08) 50%,var(--line2))}
+.kki .ccard>div{height:100%;border-radius:20px;background:linear-gradient(180deg,var(--card2),var(--card));padding:26px 24px 28px}
+.kki .ccard .n{position:absolute;top:22px;right:24px;font-family:var(--h);font-weight:900;font-size:40px;line-height:1;color:rgba(159,125,232,.2)}
+.kki .ccard h3{margin:18px 0 8px}
+.kki .ccard p{margin:0;color:var(--text);font-size:16px}
+.kki .dd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:32px}
+.kki .dd>div{border-radius:20px;padding:26px 26px 22px;background:var(--card);border:1px solid var(--line)}
+.kki .dd h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kki .dd ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.kki .dd li{display:flex;gap:10px;align-items:flex-start;color:var(--text);font-size:16px}
+.kki .dd li svg{flex:none;width:22px;height:22px;margin-top:1px;padding:3px;border-radius:50%}
+.kki .dd .yes h3{color:var(--green)}.kki .dd .yes li svg{background:rgba(107,227,154,.16);color:var(--green)}
+.kki .dd .no h3{color:var(--pink)}.kki .dd .no li svg{background:rgba(255,122,182,.16);color:var(--pink)}
+.kki .cta{border-radius:26px;padding:clamp(28px,4vw,48px);background:linear-gradient(120deg,#2a1260,#4B23A1 55%,#6a2c9e);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.kki .cta p{margin:10px 0 0;color:#eee6ff;max-width:52ch}
+.kki .cta .acts{display:flex;flex-wrap:wrap;gap:12px}
+.kki .cta .btn{background:#fff;color:#2a1260}.kki .cta .btn:hover{background:#efe8ff}
+.kki .cta .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+@media (max-width:900px){.kki .cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.kki{font-size:16px}.kki .lede{font-size:16px}.kki .cgrid,.kki .dd{grid-template-columns:minmax(0,1fr);gap:14px}.kki .ccard>div{padding:22px 20px 24px}.kki .pills li{font-size:14px}.kki .cta .acts,.kki .cta .btn{width:100%}}
+`;
+
+class KKCare extends HTMLElement {
+  connectedCallback() {
+    if (this._done) return; this._done = true;
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-care-style', CARE_CSS);
+    this.innerHTML = `<div class="kki">
+<section class="top" aria-labelledby="kkc-h"><div class="wrap">
+  <p class="eyebrow">Look after your Kreature</p>
+  <h1 id="kkc-h">Silicone <em>toy care</em></h1>
+  <p class="lede">Every Kreature is hand-poured in body-safe platinum silicone. Look after it properly and it will stay in excellent condition for years. Here’s everything you need to know.</p>
+  <ul class="pills"><li>${svg('soap')}Warm water + mild soap</li><li>${svg('boil')}Boil 3 min to disinfect</li><li>${svg('drop')}Water-based lube only</li></ul>
+</div></section>
+<section class="band" aria-labelledby="kkc-g"><div class="wrap">
+  <p class="eyebrow">The care guide</p><h2 id="kkc-g">Six simple habits</h2>
+  <div class="cgrid">${CARE.map(([ic, t, d], i) => `<article class="ccard"><div><span class="n">0${i + 1}</span>${svg(ic, 'ico')}<h3>${t}</h3><p>${d}</p></div></article>`).join('')}</div>
+</div></section>
+<section class="band" style="padding-top:0" aria-labelledby="kkc-d"><div class="wrap">
+  <p class="eyebrow">At a glance</p><h2 id="kkc-d">Do’s and don’ts</h2>
+  <div class="dd">
+    <div class="yes"><h3>${svg('check', 'ico')}Do</h3><ul>${DO.map((t) => `<li>${svg('check')}${t}</li>`).join('')}</ul></div>
+    <div class="no"><h3>${svg('cross', 'ico')}Don’t</h3><ul>${DONT.map((t) => `<li>${svg('cross')}${t}</li>`).join('')}</ul></div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0" aria-label="Questions"><div class="wrap"><div class="cta">
+  <div><h2>Got a question?</h2><p>Check our FAQ or get in touch – we’re happy to help you look after your Kreature.</p></div>
+  <div class="acts"><a class="btn" href="/kreatures-home#faq">Read the FAQ</a><a class="btn ghost" href="/contact-us">Contact us</a></div>
+</div></div></section>
+</div>`;
+    addLd('kk-care-ld', {
+      '@context': 'https://schema.org', '@type': 'HowTo', name: 'How to care for a silicone toy',
+      description: 'Cleaning, drying, disinfecting, lube and storage guide for Kinky Kreatures platinum silicone toys.',
+      step: CARE.map(([, t, d]) => ({ '@type': 'HowToStep', name: t, text: d })),
+    });
+  }
+}
+if (!customElements.get('kk-care')) customElements.define('kk-care', KKCare);
+
+// ---------------------------------------------------------------- Gift Card
+const GIFT_CSS = `
+kk-gift{display:block}
+.kki.gift .top .wrap{padding-block:clamp(44px,6vw,80px) clamp(32px,4vw,52px)}
+.kki .gsteps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kki .gsteps li{display:flex;gap:14px;align-items:flex-start;padding:18px 18px 18px 16px;border-radius:18px;background:rgba(22,14,42,.75);border:1px solid var(--line)}
+.kki .gsteps b{display:block;font-family:var(--h);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:#fff;margin-bottom:3px}
+.kki .gsteps span{color:var(--soft);font-size:15px;line-height:1.45}
+.kki .gsteps .ico{width:44px;height:44px;padding:10px;border-radius:14px}
+.kki .gcur{margin:18px 0 0;font-size:15px;color:var(--lav)}
+@media (max-width:820px){.kki .gsteps{grid-template-columns:minmax(0,1fr)}}
+/* Wix Gift Card widget below the intro, in the site style */
+#TPASection_m206t43t{--kkline:rgba(159,125,232,.45)}
+#TPASection_m206t43t [data-hook="Headline.headline"]{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif!important;font-weight:900!important;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05!important}
+#TPASection_m206t43t [data-hook="ProductPrice.productPrice"]{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;color:#C9B4FF!important}
+#TPASection_m206t43t [data-hook="ProductDescription.description"]{font-family:Assistant,Arial,sans-serif!important;font-weight:400!important;color:#C8BFDB!important}
+#TPASection_m206t43t [data-hook="ProductImageDataHook.image"]{border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(136,88,237,.35);border:2px solid var(--kkline)}
+#TPASection_m206t43t legend,#TPASection_m206t43t label{font-family:Montserrat,Arial,sans-serif!important;font-weight:700!important;font-size:12px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#C9B4FF!important}
+#TPASection_m206t43t [data-hook="box-selection-option"]{border-radius:999px!important;border:1.5px solid var(--kkline)!important;background:transparent!important;font-family:Montserrat,Arial,sans-serif!important;font-weight:700!important;transition:background .15s,border-color .15s}
+#TPASection_m206t43t [data-hook="box-selection-option"]:hover{border-color:#C9B4FF!important}
+#TPASection_m206t43t [data-hook="box-selection-option-wrapper"]:has(input:checked) [data-hook="box-selection-option"]{background:#8858ED!important;border-color:#8858ED!important;color:#fff!important}
+#TPASection_m206t43t input:not([type=radio]),#TPASection_m206t43t textarea,#TPASection_m206t43t [data-hook="dropdown-base"],#TPASection_m206t43t [data-hook="rise-gift-card-quantity-counter"]{border-radius:12px!important;background:#0F0A1C!important;border-color:var(--kkline)!important;color:#fff!important}
+#TPASection_m206t43t [data-hook="text-field-root"]>div,#TPASection_m206t43t [data-hook="core-input-root"]{border-radius:12px!important}
+#TPASection_m206t43t [data-hook="rise-gift-card-buy-button"]{border-radius:999px!important;background:#8858ED!important;border:0!important;color:#fff!important;min-height:54px!important;font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;font-size:15px!important;letter-spacing:.06em!important;text-transform:uppercase!important;transition:background .15s,transform .15s}
+#TPASection_m206t43t [data-hook="rise-gift-card-buy-button"]:hover{background:#9a6cff!important;transform:translateY(-2px)}
+#TPASection_m206t43t [data-hook="rise-gift-card-buy-button"] *{color:#fff!important}
+#TPASection_m206t43t [data-hook="rise-gift-card-expiration"]{color:#6BE39A!important;font-weight:600}
+`;
+
+class KKGift extends HTMLElement {
+  connectedCallback() {
+    if (this._done) return; this._done = true;
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-gift-style', GIFT_CSS);
+    this.innerHTML = `<div class="kki gift">
+<section class="top" aria-labelledby="kkg-h"><div class="wrap">
+  <p class="eyebrow">Gift cards</p>
+  <h1 id="kkg-h">Give them their <em>own Kreature</em></h1>
+  <p class="lede">Not sure which Kreature, size or colours they’d pick? Let them choose. Our eGift cards are emailed straight to them – now or on the date you choose – and never expire.</p>
+  <p class="gcur" hidden></p>
+  <ol class="gsteps">
+    <li>${svg('gift', 'ico')}<div><b>Pick an amount</b><span>From $25 up, or choose your own amount.</span></div></li>
+    <li>${svg('mail', 'ico')}<div><b>Add a message</b><span>We email it to them with your note, now or on the day you pick.</span></div></li>
+    <li>${svg('palette', 'ico')}<div><b>They choose</b><span>Any Kreature, size and colours. The card never expires.</span></div></li>
+  </ol>
+</div></section></div>`;
+    const cur = this.querySelector('.gcur');
+    const upd = () => { const c = currentCountry(); const show = !!c && currencyOf(c) !== SITE_CURRENCY;
+      cur.hidden = !show; cur.textContent = show ? 'Gift card amounts are in Australian dollars (AUD), and that’s what your card is charged in.' : ''; };
+    onCountry(upd); upd();
+  }
+}
+if (!customElements.get('kk-gift')) customElements.define('kk-gift', KKGift);

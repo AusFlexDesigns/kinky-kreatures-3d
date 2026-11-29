@@ -4,6 +4,7 @@
 // <kk-ship-to compact>  the shipping-country button (defined in kk-ship-to.js)
 // Design and wording come from the approved home page sample (design/home-sample.html via tools/site_from_sample.py).
 import './kk-ship-to.js';
+import './info-pages.js';
 import { CHROME_CSS, STRIP_HTML, FOOTER_HTML } from './site-chrome.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 import { currentCountry, onCountry, currencyOf, getPricing, onPricing, isUs, countryName, formatMoney, SITE_CURRENCY } from './ship-to.js';
