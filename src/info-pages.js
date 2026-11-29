@@ -237,7 +237,7 @@ kk-why{display:block}
 .kki .cta .btn{background:#fff;color:#2a1260}.kki .cta .btn:hover{background:#efe8ff}
 .kki .cta .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
 @media (max-width:900px){.kki .wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kki .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.kki{font-size:16px}.kki .lede{font-size:16px}.kki .wgrid{grid-template-columns:minmax(0,1fr);gap:14px}.kki .stats b{font-size:22px}.kki .acts .btn,.kki .cta .acts{width:100%}}
+@media (max-width:640px){.kki{font-size:16px}.kki .lede{font-size:16px}.kki .wgrid{grid-template-columns:minmax(0,1fr);gap:14px}.kki .stats b{font-size:19px}.kki .stats div{padding:14px}.kki .acts .btn,.kki .cta .acts{width:100%}}
 `;
 class KKWhy extends HTMLElement {
   connectedCallback() {
@@ -295,6 +295,10 @@ kk-blog{display:block}
 [data-hook="post-page-root"] [data-hook="recent-posts"] h2,[data-hook="post-page-root"] [data-hook="recent-posts"] h2 *{font-family:Montserrat,Arial,sans-serif!important;font-weight:900!important;text-transform:uppercase;letter-spacing:.02em!important}
 [data-hook="post-page-root"] [data-hook="recent-post-list-item"]{border-radius:18px!important;overflow:hidden!important;border:1.5px solid var(--kkl)!important;background:#0F0A1C!important}
 [data-hook="post-page-root"] [data-hook="recent-post__title"],[data-hook="post-page-root"] [data-hook="recent-post__title"] *{font-family:Montserrat,Arial,sans-serif!important;font-weight:800!important;color:#fff!important}
+/* phones: Wix's own purple "Blog" bar is replaced by the intro band; cards get a dark photo overlay instead of the white wash */
+[data-hook="feed-page-root"] .app-mobile > div > div:first-child:has(> .blog-button-background-color),[data-hook="feed-page-root"] .app-mobile > div > div:first-child:has(.blog-button-background-color):not(:has([data-hook="post-list"])){display:none!important}
+[data-hook="feed-page-root"] .app-mobile [data-hook="post-list-item"]{border-radius:18px!important;overflow:hidden!important;outline:1.5px solid var(--kkl);outline-offset:-1.5px;margin-bottom:6px}
+[data-hook="feed-page-root"] .app-mobile .post-list-item-wrapper{background:linear-gradient(180deg,rgba(10,6,20,.25),rgba(10,6,20,.85))!important}
 @media (max-width:640px){[data-hook="feed-page-root"] [data-hook="item-container"],[data-hook="post-page-root"] article[data-hook="post"]{border-radius:18px!important}}
 `;
 addStyle('kk-blog-style', BLOG_CSS);
