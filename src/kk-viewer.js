@@ -584,7 +584,9 @@ float kkF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a 
     // phones: leave more room around the toy so it doesn't crowd the buttons
     const narrow = (this.getBoundingClientRect().width || 999) <= 620 ? 1.22 : 1;
     const d = narrow * Math.max((h * (labels ? 0.78 : 0.66)) / t, ((r + 0.03 + extra) * 1.3) / (t * cam.aspect));
-    cam.position.set(d * 0.5, h * 0.62, d * 0.86); this._controls.update(); this._dirty = true;
+    // starting angle: the model's manifest can turn it ("view": {"azimuth": degrees, 0 = straight on, + = from the right})
+    const az = ((this._manifest && this._manifest.view && this._manifest.view.azimuth != null) ? this._manifest.view.azimuth : 30.2) * Math.PI / 180;
+    cam.position.set(d * 0.995 * Math.sin(az), h * 0.62, d * 0.995 * Math.cos(az)); this._controls.update(); this._dirty = true;
   }
 
   _viewBase() {
