@@ -68,7 +68,7 @@ function injectStyle() {
   }
   const st = document.createElement('style'); st.id = STYLE_ID;
   st.textContent = `
-kk-home{display:block;width:100%;--ink:#060506;--card:#0F0A1C;--card2:#160E2A;--line:rgba(159,125,232,.24);--line2:rgba(159,125,232,.45);--lav:#C9B4FF;--soft:#C8BFDB;--text:#E4DDF3;--btn:#8858ED;--pink:#FF7AB6;--gold:#FFC64D;--green:#6BE39A;--h:Montserrat,"Helvetica Neue",Arial,sans-serif;color:#fff;font:17px/1.55 Assistant,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:dark}
+kk-home{display:block;width:100%;max-width:none;--ink:#060506;--card:#0F0A1C;--card2:#160E2A;--line:rgba(159,125,232,.24);--line2:rgba(159,125,232,.45);--lav:#C9B4FF;--soft:#C8BFDB;--text:#E4DDF3;--btn:#8858ED;--pink:#FF7AB6;--gold:#FFC64D;--green:#6BE39A;--h:Montserrat,"Helvetica Neue",Arial,sans-serif;color:#fff;font:17px/1.55 Assistant,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:dark}
 kk-home *{box-sizing:border-box;min-width:0}
 kk-home img{display:block;max-width:100%}
 kk-home a{color:inherit}
@@ -186,6 +186,13 @@ class KKHome extends HTMLElement {
     else if (part === 'bestiary') this._bestiary();
     else if (part === 'scale') this._scale();
     this._offC = onCountry(() => this._prices());
+    // Wix puts custom elements in a 980 px column; the grid and lineup can use more of a wide window (attribute wide="1320").
+    if (this.hasAttribute('wide')) {
+      const fit = () => { const vw = document.documentElement.clientWidth, max = Number(this.getAttribute('wide')) || 1320;
+        const w = Math.min(vw - (vw < 760 ? 24 : 48), max); this.style.width = w + 'px'; this.style.marginLeft = '0px';
+        const left = this.getBoundingClientRect().left; this.style.marginLeft = ((vw - w) / 2 - left) + 'px'; };
+      fit(); window.addEventListener('resize', fit); this._fit = fit;
+    }
   }
   disconnectedCallback() { if (this._offC) this._offC(); }
   attributeChangedCallback() { this._prices(); }
