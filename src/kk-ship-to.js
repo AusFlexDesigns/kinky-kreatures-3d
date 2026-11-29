@@ -23,6 +23,8 @@ kk-ship-to[theme="light"] .kkst-chip b{color:#0F0A1C}
 @media (max-width:640px){.kkst-long{display:none}.kkst-short{display:inline}}
 kk-ship-to[compact] .kkst-long{display:none}kk-ship-to[compact] .kkst-short{display:inline}
 kk-ship-to[compact] .kkst-chip{height:32px;padding:0 10px;border-radius:10px;background:transparent;border-color:rgba(159,125,232,.45)}
+kk-ship-to[compact]{max-width:100%}kk-ship-to[compact] .kkst-chip{max-width:100%;overflow:hidden}
+@media (max-width:560px){kk-ship-to[compact] .kkst-chip{padding:0 7px;gap:4px;font-size:11px;height:30px}kk-ship-to[compact] .kkst-chip>svg:last-child{display:none}}
 `;
 const PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const DOWN = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
