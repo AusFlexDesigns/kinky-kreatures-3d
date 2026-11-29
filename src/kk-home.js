@@ -5,6 +5,7 @@
 // Headings and intro text for each section are normal Wix text (read by search engines); these blocks are the interactive parts.
 // Drawn in the light DOM. Optional attribute us-pricing (JSON) from the page code shows US prices with duty for US visitors.
 import { currentCountry, onCountry, isUs, usPrice } from './ship-to.js';
+import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'main';
@@ -73,6 +74,13 @@ if (!window.__kkHomeLinks) {
     e.preventDefault(); e.stopPropagation(); history.replaceState(null, '', u.hash); scrollToBlock(el); window.dispatchEvent(new HashChangeEvent('hashchange'));
   }, true);
 }
+
+const MODELS = 'https://ausflexdesigns.github.io/kinky-kreatures-models/models/';
+// Real destinations for the sample's placeholder links (the sample pointed these at #join).
+const LINKS = {
+  vote: 'https://www.kinkykreatures.au/blog',
+  affiliate: 'https://www.kinkykreatures.au/account/my-account',
+};
 
 const STYLE_ID = 'kk-home-style';
 function injectStyle() {
@@ -193,11 +201,12 @@ kk-home .card .ar{display:none}}
 }
 
 class KKHome extends HTMLElement {
-  static get observedAttributes() { return ['us-pricing']; }
+  static get observedAttributes() { return ['us-pricing', 'subscribe-result']; }
   connectedCallback() {
     if (this._done) return; this._done = true;
     injectStyle();
     const part = this.getAttribute('part') || 'stage';
+    if (part === 'page') return this._page();
     if (part === 'stage') this._stage();
     else if (part === 'bestiary') this._bestiary();
     else if (part === 'scale') this._scale();
@@ -211,7 +220,7 @@ class KKHome extends HTMLElement {
     }
   }
   disconnectedCallback() { if (this._offC) this._offC(); }
-  attributeChangedCallback() { this._prices(); }
+  attributeChangedCallback(name, o, v) { if (name === 'subscribe-result') { if (v && this._subDone) this._subDone(v.startsWith('ok')); return; } this._prices(); }
   get _usp() { try { return JSON.parse(this.getAttribute('us-pricing') || 'null'); } catch (e) { return null; } }
   _money(aud) {
     const s = this._usp; const v = s && isUs(currentCountry()) ? usPrice(aud, s) : aud;
@@ -219,6 +228,33 @@ class KKHome extends HTMLElement {
   }
   _prices() {
     this.querySelectorAll('[data-aud]').forEach((el) => { el.textContent = this._money(Number(el.dataset.aud)); });
+  }
+
+  // ---------- the whole approved home page (design/home-sample.html) ----------
+  _page() {
+    if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS; document.head.appendChild(st); }
+    this.innerHTML = PAGE_HTML.split('__BASE__').join(BASE).split('__MODELS__').join(MODELS);
+    this.id = 'top';
+    // placeholder links in the sample → real pages
+    this.querySelectorAll('a[href="#join"]').forEach((a) => {
+      const t = a.textContent.toLowerCase();
+      if (t.includes('vote')) a.href = LINKS.vote; else if (t.includes('affiliate')) a.href = LINKS.affiliate;
+    });
+    // break out of Wix's 980 px column to the full window width
+    const fit = () => { const vw = document.documentElement.clientWidth; this.style.width = vw + 'px'; this.style.marginLeft = '0px';
+      const left = this.getBoundingClientRect().left; this.style.marginLeft = (-left) + 'px'; };
+    fit(); window.addEventListener('resize', fit); new ResizeObserver(fit).observe(document.documentElement);
+    loadViewer().catch((e) => console.warn('[kk-home] viewer failed', e));
+    // newsletter: the page code (Velo) listens for kk-subscribe and answers with the subscribe-result attribute
+    const hooks = { subscribe: (form) => {
+      const email = (form.querySelector('input[type=email]') || {}).value || ''; const thx = this.querySelector('#thx'); const btn = form.querySelector('button');
+      if (btn) btn.disabled = true;
+      this._subTimer = setTimeout(() => { if (btn) btn.disabled = false; if (thx) { thx.textContent = "Sorry, we couldn't sign you up just now. Please try again in a minute."; thx.hidden = false; } }, 10000);
+      this.dispatchEvent(new CustomEvent('kk-subscribe', { detail: { email }, bubbles: true }));
+    } };
+    this._subDone = (ok) => { clearTimeout(this._subTimer); const thx = this.querySelector('#thx'); const btn = this.querySelector('#news button');
+      if (btn) btn.disabled = false; if (thx) { thx.textContent = ok ? "Thanks – you're on the list!" : "Sorry, we couldn't sign you up just now. Please try again in a minute."; thx.hidden = false; } };
+    try { runPage(BASE, hooks); } catch (e) { console.warn('[kk-home] page script failed', e); }
   }
 
   // ---------- 3D stage ----------
