@@ -10,4 +10,13 @@ export function fitEditorSandbox() {
     + '#wix-internal-id{min-height:0!important;align-items:flex-start!important}'
     + '#wix-internal-id>*{flex:none!important;height:auto!important;min-height:0!important;align-self:flex-start!important}';
   (document.head || document.documentElement).appendChild(st);
+  // The editor keeps the biggest height the preview page ever reported (switching desktop/mobile can report the whole
+  // page's height). Nudge the element now and whenever the preview frame changes size, so Wix re-measures the real height.
+  const nudge = () => {
+    const el = document.getElementById('wix-internal-id'); const c = el && el.firstElementChild; if (!c) return;
+    c.style.paddingBottom = '1px'; const n = document.createComment('kk'); c.appendChild(n);
+    setTimeout(() => { c.style.removeProperty('padding-bottom'); n.remove(); }, 160);
+  };
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(nudge, 400); });
+  [1500, 4000, 9000].forEach((ms) => setTimeout(nudge, ms));
 }
