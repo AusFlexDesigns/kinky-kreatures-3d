@@ -58,6 +58,22 @@ function loadViewer() {
   return viewerLoading;
 }
 
+// Buttons elsewhere on the page (normal Wix buttons) link to …#bestiary or …#scale; scroll to the block instead of reloading.
+function hashTarget(hash) { const m = /^#(bestiary|scale|kreatures-[a-z]+)$/.exec(hash || ''); if (!m) return null;
+  return document.querySelector(`kk-home[part="${m[1].startsWith('kreatures') ? 'bestiary' : m[1]}"]`); }
+function scrollToBlock(el) { const y = el.getBoundingClientRect().top + window.scrollY - 140; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+if (!window.__kkHomeLinks) {
+  window.__kkHomeLinks = true;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="#"]'); if (!a) return;
+    let u; try { u = new URL(a.href, location.href); } catch (err) { return; }
+    const el = hashTarget(u.hash); if (!el) return;
+    const here = u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') || u.pathname === '/' ;
+    if (!here && !document.contains(el)) return;
+    e.preventDefault(); e.stopPropagation(); history.replaceState(null, '', u.hash); scrollToBlock(el); window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }, true);
+}
+
 const STYLE_ID = 'kk-home-style';
 function injectStyle() {
   if (document.getElementById(STYLE_ID)) return;
@@ -284,6 +300,7 @@ class KKHome extends HTMLElement {
     const fromHash = () => { const m = /^#kreatures-([a-z]+)$/.exec(location.hash); if (m) { const b = fw.querySelector(`[data-f="${m[1]}"]`); if (b) b.click(); } };
     window.addEventListener('hashchange', fromHash);
     draw('all'); fromHash();
+    if (hashTarget(location.hash) === this) setTimeout(() => scrollToBlock(this), 600);
   }
 
   // ---------- to scale ----------
@@ -309,6 +326,7 @@ class KKHome extends HTMLElement {
       rows.innerHTML = html;
     };
     let cur = 'medium';
+    if (location.hash === '#scale') setTimeout(() => scrollToBlock(this), 600);
     this.querySelector('.scalebar').addEventListener('click', (e) => { const b = e.target.closest('[data-sz]'); if (!b) return; cur = b.dataset.sz; this.querySelectorAll('[data-sz]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(cur); });
     let lastW = 0; new ResizeObserver(() => { if (lineup.clientWidth !== lastW) { lastW = lineup.clientWidth; draw(cur); } }).observe(lineup);
     let target = 0, raf = 0;
