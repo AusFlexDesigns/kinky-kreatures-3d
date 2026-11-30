@@ -49,7 +49,7 @@ export const POLICIES = {
 },
 "shipping": {
 "path": "/shipping-policy",
-"title": "Shipping",
+"title": "Shipping policy",
 "eyebrow": "Policies",
 "lede": "Made to order in Brisbane and shipped worldwide in plain, unmarked packaging.",
 "summary": [
@@ -95,7 +95,7 @@ export const POLICIES = {
 },
 "privacy": {
 "path": "/privacy-policy",
-"title": "Privacy",
+"title": "Privacy policy",
 "eyebrow": "Policies",
 "lede": "What you buy from an adult store is personal. We collect only what we need to make and send your order, we never sell it, and we keep it private.",
 "summary": [
@@ -157,7 +157,7 @@ export const POLICIES = {
 },
 "cookies": {
 "path": "/cookies-policy",
-"title": "Cookies",
+"title": "Cookies policy",
 "eyebrow": "Policies",
 "lede": "How our website uses cookies and similar tools, and how you can control them.",
 "summary": [
@@ -187,7 +187,7 @@ export const POLICIES = {
 },
 "safe": {
 "path": "/safe-use",
-"title": "Safe use",
+"title": "Safe use guide",
 "eyebrow": "Policies",
 "lede": "Fantasy toys are meant to be fun. Read this before you play, so every Kreature stays fun and safe.",
 "summary": [

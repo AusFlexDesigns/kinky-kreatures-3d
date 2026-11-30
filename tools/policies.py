@@ -68,7 +68,7 @@ POLICIES['refund'] = dict(
 
 # ------------------------------------------------------------------------------------------------ Shipping
 POLICIES['shipping'] = dict(
-  path='/shipping-policy', title='Shipping', eyebrow='Policies',
+  path='/shipping-policy', title='Shipping policy', eyebrow='Policies',
   lede='Made to order in Brisbane and shipped worldwide in plain, unmarked packaging.',
   summary=['Most orders ship in 2–5 business days', 'Plain, unmarked packaging', 'Tracked delivery worldwide'],
   sections=[
@@ -105,7 +105,7 @@ POLICIES['shipping'] = dict(
 
 # ------------------------------------------------------------------------------------------------ Privacy
 POLICIES['privacy'] = dict(
-  path='/privacy-policy', title='Privacy', eyebrow='Policies',
+  path='/privacy-policy', title='Privacy policy', eyebrow='Policies',
   lede='What you buy from an adult store is personal. We collect only what we need to make and send your order, '
        'we never sell it, and we keep it private.',
   summary=['We never sell or rent your details', 'Marketing only if you sign up', 'Ask us to see, fix or delete your data'],
@@ -167,7 +167,7 @@ POLICIES['privacy'] = dict(
 
 # ------------------------------------------------------------------------------------------------ Cookies
 POLICIES['cookies'] = dict(
-  path='/cookies-policy', title='Cookies', eyebrow='Policies',
+  path='/cookies-policy', title='Cookies policy', eyebrow='Policies',
   lede='How our website uses cookies and similar tools, and how you can control them.',
   summary=['Essential cookies run the store', 'Analytics help us improve', 'You control cookies in your browser'],
   sections=[
@@ -194,7 +194,7 @@ POLICIES['cookies'] = dict(
 
 # ------------------------------------------------------------------------------------------------ Safe use (new)
 POLICIES['safe'] = dict(
-  path='/safe-use', title='Safe use', eyebrow='Policies',
+  path='/safe-use', title='Safe use guide', eyebrow='Policies',
   lede='Fantasy toys are meant to be fun. Read this before you play, so every Kreature stays fun and safe.',
   summary=['For adults 18+', 'Water-based lube only', 'Stop if anything hurts'],
   sections=[
