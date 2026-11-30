@@ -10,6 +10,13 @@ import { CHROME_CSS, STRIP_HTML, FOOTER_HTML } from './site-chrome.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 import { currentCountry, onCountry, currencyOf, getPricing, onPricing, isUs, countryName, formatMoney, SITE_CURRENCY } from './ship-to.js';
 fitEditorSandbox();
+// The editor previews the footer in a 980 px frame, which hits the tablet breakpoint (2 columns) and makes Wix store a
+// taller footer than the live desktop one. In the editor's desktop view, keep the desktop 4-column layout.
+if (window.self !== window.top) {
+  const st = document.createElement('style');
+  st.textContent = '@media (min-width:900px){kk-footer .fcols{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))!important}}';
+  (document.head || document.documentElement).appendChild(st);
+}
 
 const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 const VERSION = typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'main';
