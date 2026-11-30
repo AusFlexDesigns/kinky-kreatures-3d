@@ -353,15 +353,19 @@ kk-share{display:block}
 .kki .fine{color:var(--soft);font-size:14.5px;line-height:1.55;margin:0;padding-left:20px}
 .kki .fine li{margin:0 0 6px}
 .kki .reddit{color:var(--lav);font-weight:700}
+.kki .fld .opt{font-style:normal;font-weight:500;opacity:.7;text-transform:none;letter-spacing:0}
+.kki .help{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:rgba(136,88,237,.1);border:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--text)}
+.kki .help a,.kki .msg a{color:var(--lav);font-weight:700}
 @media (max-width:900px){.kki .sgrid{grid-template-columns:minmax(0,1fr)}.kki .ssteps{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.kki .ssteps{gap:8px;margin-top:20px}.kki .ssteps li{padding:12px 14px;gap:12px}.kki .ssteps .ico{width:36px;height:36px;padding:8px;border-radius:11px}}
 `;
 const SHARE_ERR = {
-  missing: 'Please fill in every field.',
+  missing: 'Please fill in your email and the link to your post.',
   link: 'That link doesn’t look like a post on r/KinkyKreaturesAU. Copy the link from your post (it should contain reddit.com/r/KinkyKreaturesAU).',
-  order: 'We couldn’t match that order number and email. Use the email you ordered with, and the number from your order confirmation (like 11153).',
+  order: 'We couldn’t match that order number and email. Check the number in your order confirmation (like 11153), or leave it blank and we’ll find your order from your email.',
+  noemail: 'We couldn’t find a paid order with that email. Try the email on your order confirmation, or <a href="mailto:contact@kinkykreatures.au?subject=Review%20reward%20–%20can’t%20find%20my%20order">email us</a> with your name, the email you think you used and the link to your post – we’ll track it down.',
   unpaid: 'That order isn’t paid yet, or was cancelled. Email contact@kinkykreatures.au if that doesn’t sound right.',
-  none: 'We couldn’t find a claim for that order number and email.',
+  none: 'We couldn’t find a claim for that email (and order number, if you added one).',
   error: 'Something went wrong on our side. Please try again, or email contact@kinkykreatures.au.',
 };
 const shareEsc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -384,7 +388,7 @@ class KKShare extends HTMLElement {
   _status(r) {
     if (r.status === 'approved' && r.code) return `<b>Approved – thanks for sharing!</b> Here’s your code for ${SHARE_PCT}% off one item:<br><span class="code">${shareEsc(r.code)}</span><br>Enter it at checkout${r.expires ? ' before ' + shareEsc(r.expires) : ''}. We’ve emailed it to you too.`;
     if (r.status === 'rejected') return '<b>This claim wasn’t approved.</b> Email contact@kinkykreatures.au if you have any questions.';
-    return '<b>Got it – your claim is in.</b> We’ll check your post (usually within 2–3 business days) and email your code. You can come back here any time to check.';
+    return '<b>Got it – your claim is in' + (r.order ? ' for order ' + shareEsc(r.order) : '') + '.</b> We’ll check your post (usually within 2–3 business days) and email your code. You can come back here any time to check.';
   }
   connectedCallback() {
     if (this._done) return; this._done = true;
@@ -405,18 +409,19 @@ class KKShare extends HTMLElement {
   <form class="card" id="kks-form" novalidate>
     <h2>Claim your reward</h2>
     <p class="sub">One reward per order. Your review can be positive or negative – the reward is the same.</p>
-    <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" placeholder="e.g. 11153" required><small>It’s in your order confirmation email.</small></label>
+    <label class="fld"><span>Order number <i class="opt">(optional)</i></span><input type="text" name="order" inputmode="numeric" autocomplete="off" placeholder="e.g. 11153"><small>It’s in your order confirmation email. Can’t find it? Leave it blank and we’ll find your order from your email.</small></label>
     <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required><small>The email on your order confirmation, not your Reddit email.</small></label>
     <label class="fld"><span>Link to your Reddit post</span><input type="url" name="link" placeholder="https://www.reddit.com/r/KinkyKreaturesAU/comments/…" required></label>
     <label class="tick"><input type="checkbox" name="disclosed" required><span>My post has the review reward flair, and it’s my honest opinion.</span></label>
     <button class="btn" type="submit">Claim my ${SHARE_PCT}% off</button>
     <div class="msg" hidden role="status" aria-live="polite"></div>
+    <p class="help"><b>Can’t find your order or not sure which email you used?</b> Email <a href="mailto:contact@kinkykreatures.au?subject=Review%20reward%20–%20can’t%20find%20my%20order">contact@kinkykreatures.au</a> with your name, the email you placed the order with and the link to your post, and we’ll track it down for you.</p>
   </form>
   <div>
     <form class="card" id="kks-check" novalidate>
       <h2>Already claimed?</h2>
       <p class="sub">Check your claim and see your code once it’s approved.</p>
-      <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" required></label>
+      <label class="fld"><span>Order number <i class="opt">(optional)</i></span><input type="text" name="order" inputmode="numeric" autocomplete="off"></label>
       <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required><small>The email on your order confirmation, not your Reddit email.</small></label>
       <button class="btn ghost" type="submit">Check my claim</button>
       <div class="msg" hidden role="status" aria-live="polite"></div>
@@ -443,7 +448,7 @@ class KKShare extends HTMLElement {
         ev.preventDefault();
         const d = { action, order: f.order.value.trim(), email: f.email.value.trim() };
         if (f.link) d.link = f.link.value.trim();
-        if (!d.order || !d.email || (f.link && !d.link)) return this._show(box, 'err', SHARE_ERR.missing);
+        if (!d.email || (f.link && !d.link)) return this._show(box, 'err', f.link ? SHARE_ERR.missing : 'Please fill in your email.');
         if (f.disclosed && !f.disclosed.checked) return this._show(box, 'err', 'Please tick the box to confirm your post has the review reward flair.');
         btn.disabled = true;
         const r = await this._ask(d);
