@@ -100,15 +100,16 @@ const pageType = () => {
   if (/checkout/.test(p)) return 'checkout';
   return 'other';
 };
+const titleCase = (t) => t.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
 const toyName = () => {
   const t = String(document.title || '').split('|')[0].trim();
   const main = t.split(/\s+[-–—]\s+/)[0].trim();
-  return main && main.length < 40 ? main.charAt(0) + main.slice(1).toLowerCase() : '';
+  return main && main.length < 40 ? titleCase(main) : '';
 };
 const niceName = (n) => {
   const main = String(n || '').split(/\s+[-–—]\s+/)[0].trim();
   if (!main || main.length > 40) return '';
-  return main === main.toUpperCase() ? main.charAt(0) + main.slice(1).toLowerCase() : main;
+  return main === main.toUpperCase() ? titleCase(main) : main;
 };
 
 class Offer {
