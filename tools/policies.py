@@ -87,8 +87,8 @@ POLICIES['shipping'] = dict(
    ('Discreet packaging', p(
      'Every order ships in plain, unmarked packaging. Nothing on the outside mentions Kinky Kreatures or what’s inside. '
      'The return address shows our company name, AusFlex Designs.',
-     'International parcels need a customs description. We keep it generic, such as “silicone article”, but customs '
-     'officers in your country can open any parcel.')),
+     'International parcels need a customs description. Ours always reads “silicone prop” or “silicone article” – never '
+     'the product name. Customs officers in your country can still open any parcel.')),
    ('Customs, duties and taxes', p(
      '<strong>USA:</strong> US import duty is already included in the prices you see, so there’s nothing extra to pay on delivery.',
      '<strong>Other countries:</strong> your country may charge import duty, taxes or handling fees. These are set by your '
@@ -111,7 +111,7 @@ POLICIES['privacy'] = dict(
   summary=['We never sell or rent your details', 'Marketing only if you sign up', 'Ask us to see, fix or delete your data'],
   sections=[
    ('Who we are', p(
-     f'Kinky Kreatures is an Australian business based in Brisbane, Queensland. In this policy, “we” and “us” mean '
+     f'Kinky Kreatures (ABN 67 667 180 958) is an Australian business based in Brisbane, Queensland. In this policy, “we” and “us” mean '
      f'Kinky Kreatures. You can contact us about privacy at {MAIL}.',
      'We follow the Australian Privacy Principles in the Privacy Act 1988 (Cth) in how we handle your personal information.')),
    ('What we collect', ul(
@@ -137,7 +137,7 @@ POLICIES['privacy'] = dict(
      'To meet our legal and tax obligations')),
    ('Who we share it with', p('We never sell, rent or trade your personal information. We share only what’s needed with the services that help us run the store:') + ul(
      '<strong>Wix</strong> – our website, online store, account and email platform',
-     '<strong>Payment providers</strong> – such as Wix Payments, PayPal and Afterpay',
+     '<strong>Payment providers</strong> – Wix Payments (Visa, Mastercard and other cards), PayPal and Afterpay',
      '<strong>Carriers</strong> – Australia Post and DHL, and the customs authorities they deal with for international parcels',
      '<strong>Fera</strong> – our product review service',
      '<strong>Google and Meta</strong> – website analytics and ad measurement (see our Cookies policy)',
@@ -246,7 +246,7 @@ POLICIES['terms'] = dict(
   summary=['Adults 18+ only', 'Prices in Australian dollars', 'Australian Consumer Law always applies'],
   sections=[
    ('About these terms', p(
-     'These terms apply when you use kinkykreatures.au or buy from us. “We” and “us” mean Kinky Kreatures, based in Brisbane, '
+     'These terms apply when you use kinkykreatures.au or buy from us. “We” and “us” mean Kinky Kreatures (ABN 67 667 180 958), based in Brisbane, '
      'Queensland, Australia. By placing an order, you agree to these terms and to our '
      f'{a("Shipping", "/shipping-policy")}, {a("Returns & refunds", "/refund-policy")}, {a("Privacy", "/privacy-policy")} and '
      f'{a("Safe use", "/safe-use")} policies.')),
@@ -266,7 +266,7 @@ POLICIES['terms'] = dict(
    ('Prices and payment', p(
      'Prices are in Australian dollars (AUD) and you’re charged in AUD. Prices shown in other currencies are a guide only – your '
      'bank converts the amount at its own rate. Prices for the USA include US import duty.',
-     'We accept the payment methods shown at checkout, such as cards, PayPal and Afterpay. Shipping is calculated at checkout.',
+     'We accept Visa, Mastercard and other major cards, PayPal and Afterpay, as shown at checkout. Shipping is calculated at checkout.',
      'If a price is clearly wrong because of an error, we’ll contact you before we make your order, and you can choose to pay '
      'the correct price or cancel for a full refund.')),
    ('Orders', p(

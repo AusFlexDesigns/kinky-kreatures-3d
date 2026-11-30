@@ -72,7 +72,7 @@ export const POLICIES = {
 },
 {
 "h": "Discreet packaging",
-"html": "<p>Every order ships in plain, unmarked packaging. Nothing on the outside mentions Kinky Kreatures or what’s inside. The return address shows our company name, AusFlex Designs.</p><p>International parcels need a customs description. We keep it generic, such as “silicone article”, but customs officers in your country can open any parcel.</p>"
+"html": "<p>Every order ships in plain, unmarked packaging. Nothing on the outside mentions Kinky Kreatures or what’s inside. The return address shows our company name, AusFlex Designs.</p><p>International parcels need a customs description. Ours always reads “silicone prop” or “silicone article” – never the product name. Customs officers in your country can still open any parcel.</p>"
 },
 {
 "h": "Customs, duties and taxes",
@@ -106,7 +106,7 @@ export const POLICIES = {
 "sections": [
 {
 "h": "Who we are",
-"html": "<p>Kinky Kreatures is an Australian business based in Brisbane, Queensland. In this policy, “we” and “us” mean Kinky Kreatures. You can contact us about privacy at <a href=\"mailto:contact@kinkykreatures.au\">contact@kinkykreatures.au</a>.</p><p>We follow the Australian Privacy Principles in the Privacy Act 1988 (Cth) in how we handle your personal information.</p>"
+"html": "<p>Kinky Kreatures (ABN 67 667 180 958) is an Australian business based in Brisbane, Queensland. In this policy, “we” and “us” mean Kinky Kreatures. You can contact us about privacy at <a href=\"mailto:contact@kinkykreatures.au\">contact@kinkykreatures.au</a>.</p><p>We follow the Australian Privacy Principles in the Privacy Act 1988 (Cth) in how we handle your personal information.</p>"
 },
 {
 "h": "What we collect",
@@ -122,7 +122,7 @@ export const POLICIES = {
 },
 {
 "h": "Who we share it with",
-"html": "<p>We never sell, rent or trade your personal information. We share only what’s needed with the services that help us run the store:</p><ul><li><strong>Wix</strong> – our website, online store, account and email platform</li><li><strong>Payment providers</strong> – such as Wix Payments, PayPal and Afterpay</li><li><strong>Carriers</strong> – Australia Post and DHL, and the customs authorities they deal with for international parcels</li><li><strong>Fera</strong> – our product review service</li><li><strong>Google and Meta</strong> – website analytics and ad measurement (see our Cookies policy)</li><li><strong>Professional advisers</strong> – such as our accountant, when needed</li><li><strong>Authorities</strong> – only when the law requires it</li></ul><p>These services have their own privacy policies and must protect your information.</p>"
+"html": "<p>We never sell, rent or trade your personal information. We share only what’s needed with the services that help us run the store:</p><ul><li><strong>Wix</strong> – our website, online store, account and email platform</li><li><strong>Payment providers</strong> – Wix Payments (Visa, Mastercard and other cards), PayPal and Afterpay</li><li><strong>Carriers</strong> – Australia Post and DHL, and the customs authorities they deal with for international parcels</li><li><strong>Fera</strong> – our product review service</li><li><strong>Google and Meta</strong> – website analytics and ad measurement (see our Cookies policy)</li><li><strong>Professional advisers</strong> – such as our accountant, when needed</li><li><strong>Authorities</strong> – only when the law requires it</li></ul><p>These services have their own privacy policies and must protect your information.</p>"
 },
 {
 "h": "Information stored overseas",
@@ -248,7 +248,7 @@ export const POLICIES = {
 "sections": [
 {
 "h": "About these terms",
-"html": "<p>These terms apply when you use kinkykreatures.au or buy from us. “We” and “us” mean Kinky Kreatures, based in Brisbane, Queensland, Australia. By placing an order, you agree to these terms and to our <a href=\"/shipping-policy\">Shipping</a>, <a href=\"/refund-policy\">Returns & refunds</a>, <a href=\"/privacy-policy\">Privacy</a> and <a href=\"/safe-use\">Safe use</a> policies.</p>"
+"html": "<p>These terms apply when you use kinkykreatures.au or buy from us. “We” and “us” mean Kinky Kreatures (ABN 67 667 180 958), based in Brisbane, Queensland, Australia. By placing an order, you agree to these terms and to our <a href=\"/shipping-policy\">Shipping</a>, <a href=\"/refund-policy\">Returns & refunds</a>, <a href=\"/privacy-policy\">Privacy</a> and <a href=\"/safe-use\">Safe use</a> policies.</p>"
 },
 {
 "h": "Adults only",
@@ -264,7 +264,7 @@ export const POLICIES = {
 },
 {
 "h": "Prices and payment",
-"html": "<p>Prices are in Australian dollars (AUD) and you’re charged in AUD. Prices shown in other currencies are a guide only – your bank converts the amount at its own rate. Prices for the USA include US import duty.</p><p>We accept the payment methods shown at checkout, such as cards, PayPal and Afterpay. Shipping is calculated at checkout.</p><p>If a price is clearly wrong because of an error, we’ll contact you before we make your order, and you can choose to pay the correct price or cancel for a full refund.</p>"
+"html": "<p>Prices are in Australian dollars (AUD) and you’re charged in AUD. Prices shown in other currencies are a guide only – your bank converts the amount at its own rate. Prices for the USA include US import duty.</p><p>We accept Visa, Mastercard and other major cards, PayPal and Afterpay, as shown at checkout. Shipping is calculated at checkout.</p><p>If a price is clearly wrong because of an error, we’ll contact you before we make your order, and you can choose to pay the correct price or cancel for a full refund.</p>"
 },
 {
 "h": "Orders",
