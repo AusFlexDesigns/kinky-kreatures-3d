@@ -33,6 +33,21 @@ export function onCountry(fn) {
   return () => window.removeEventListener(EVT, h);
 }
 
+// 18+ check, asked once together with the shipping country (replaces Wix's "Must be 18+" lightbox).
+// Remembered in localStorage and a long-lived cookie, so it only shows again if the visitor clears their browser data.
+const AGE_KEY = 'kk.age18';
+export function ageOk() {
+  try { if (localStorage.getItem(AGE_KEY)) return true; } catch (e) { /* private mode */ }
+  return /(?:^|;\s*)kk_age18=1/.test(document.cookie || '') || !!window.__kkAge18;
+}
+function setAgeOk() {
+  window.__kkAge18 = true;
+  try { localStorage.setItem(AGE_KEY, String(Date.now())); } catch (e) { /* private mode */ }
+  try { document.cookie = 'kk_age18=1; max-age=34560000; path=/; SameSite=Lax; Secure'; } catch (e) { /* ignore */ }
+}
+// Search engines and page-speed tools see the page without the question.
+const isBot = () => /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|lighthouse|headlesschrome|pagespeed/i.test(navigator.userAgent || '');
+
 // Best guess from the visitor's connection (only used to pre-fill the question; they confirm it).
 async function guess() {
   const tries = [
@@ -58,6 +73,9 @@ const CSS = `
 .kkst-card button{margin-top:16px;width:100%;height:50px;border:0;border-radius:14px;background:#8858ED;color:#fff;font:800 15px Montserrat,Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
 .kkst-card button:focus-visible,.kkst-card select:focus-visible{outline:3px solid #FF9CC8;outline-offset:2px}
 .kkst-card small{display:block;margin-top:12px;color:#B9B0CC;font-size:12px;text-align:center}
+.kkst-card small a{color:#C9B4FF}
+.kkst-card .kkst-age{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:rgba(255,122,182,.16);border:1px solid rgba(255,122,182,.5);color:#FFB3D3;font:800 12px Montserrat,Arial,sans-serif;letter-spacing:.08em}
+.kkst-card .kkst-no{display:block;margin:10px auto 0;background:none;border:0;color:#B9B0CC;font:600 13px Montserrat,Arial,sans-serif;text-decoration:underline;cursor:pointer;height:auto;width:auto;padding:4px}
 `;
 function css() {
   if (document.getElementById('kkst-css')) return;
@@ -73,26 +91,33 @@ export function openPicker() {
     const list = TOP.concat(CODES.filter((c) => !TOP.includes(c)).sort((a, b) => countryName(a).localeCompare(countryName(b))));
     const back = document.createElement('div');
     back.className = 'kkst-back';
+    const needAge = !ageOk();
     back.innerHTML = `<div class="kkst-card" role="dialog" aria-modal="true" aria-labelledby="kkst-h">
-      <h2 id="kkst-h">Where are we shipping to?</h2>
-      <p>So we can show you the right prices, in your currency.</p>
+      ${needAge ? `<span class="kkst-age">18+ ONLY</span>
+      <h2 id="kkst-h">Welcome to Kinky Kreatures</h2>
+      <p>This site is for adults. Please confirm you're 18 or older, and tell us where we're shipping to so we can show the right prices.</p>` : `<h2 id="kkst-h">Where are we shipping to?</h2>
+      <p>So we can show you the right prices, in your currency.</p>`}
       <label for="kkst-sel">Country</label>
       <select id="kkst-sel">${list.map((c, i) => `${i === TOP.length ? '<option disabled>──────────</option>' : ''}<option value="${c}">${countryName(c)}</option>`).join('')}</select>
-      <button type="button">CONTINUE</button>
-      <small>Prices show in your local currency as a guide; you're charged in AUD at checkout. You can change this any time from the top of the page.</small>
+      <button type="button" class="kkst-go">${needAge ? "I'M 18 OR OLDER – ENTER" : 'CONTINUE'}</button>
+      ${needAge ? `<button type="button" class="kkst-no">I'm under 18</button>
+      <small>By entering you confirm you're 18 or older and accept our <a href="https://www.kinkykreatures.au/terms-and-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a>. Prices show in your currency as a guide; you're charged in AUD at checkout.</small>` : `<small>Prices show in your local currency as a guide; you're charged in AUD at checkout. You can change this any time from the top of the page.</small>`}
     </div>`;
     const sel = back.querySelector('select');
     sel.value = cur || 'AU';
     if (!cur) guess().then((g) => { if (!sel.dataset.touched) sel.value = g; });
     sel.addEventListener('change', () => { sel.dataset.touched = '1'; });
     const done = () => {
+      if (needAge) setAgeOk();
       setCountry(sel.value);
       back.remove(); document.removeEventListener('keydown', key);
       window.__kkShipToOpen = null;
       resolve(sel.value);
     };
-    const key = (e) => { if (e.key === 'Escape') done(); };
-    back.querySelector('button').addEventListener('click', done);
+    const key = (e) => { if (e.key === 'Escape' && !needAge) done(); };
+    back.querySelector('.kkst-go').addEventListener('click', done);
+    const no = back.querySelector('.kkst-no');
+    if (no) no.addEventListener('click', () => { location.href = 'https://www.google.com/'; });
     document.addEventListener('keydown', key);
     document.body.appendChild(back);
     setTimeout(() => sel.focus(), 50);
@@ -100,10 +125,11 @@ export function openPicker() {
   return window.__kkShipToOpen;
 }
 
-// First visit: ask once.
+// First visit: ask once (country, plus the 18+ check if it hasn't been confirmed yet).
 export function ensureCountry() {
   const c = currentCountry();
-  return c ? Promise.resolve(c) : openPicker();
+  if (isBot()) return Promise.resolve(c || 'AU');
+  return c && ageOk() ? Promise.resolve(c) : openPicker();
 }
 
 // Same price formula as the backend (backend/kkUsPricingCore.js) — the backend's settings are passed in.
