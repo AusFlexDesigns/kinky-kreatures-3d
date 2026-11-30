@@ -699,7 +699,6 @@ class KKProductPage extends HTMLElement {
     const p = this._p, x = this._x;
     const [main, ...rest] = String(p.name || '').split(/\s+[-–—]\s+/);
     const sub = rest.join(' – ');
-    const crumbs = (p.breadcrumbs || []).slice(-1);
     // copy kept in the page file (x.description / x.sections) wins over the listing's, so new text can be staged before it goes into Wix
     const desc = x.description != null ? x.description : p.description;
     const own = x.sections || [];
@@ -717,7 +716,7 @@ class KKProductPage extends HTMLElement {
     const lineup = x.lineupImage && sizes.length > 1 && sizes.every((s) => s.lengthCm && s.widestCm);
     const html = `
 <div class="kkp-in">
-  <nav class="kkp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${crumbs.map((c) => ` / <a href="/category/${esc(c.slug)}">${esc(c.name)}</a>`).join('')} / <span aria-current="page">${esc(main)}</span></nav>
+  <nav class="kkp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/shop-kinky-kreatures">Shop</a> / <span aria-current="page">${esc(main)}</span></nav>
   <section class="kkp-hero" aria-label="Product">
     <div class="kkp-stage">
       ${this._has3D ? `<p class="kkp-pill" aria-hidden="true">INTERACTIVE 3D</p>
