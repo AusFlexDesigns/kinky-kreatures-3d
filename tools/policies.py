@@ -55,6 +55,12 @@ POLICIES['refund'] = dict(
    ('Lost or late parcels', p(
      'If your tracking hasn’t moved for a while or your parcel is marked as delivered but you can’t find it, email us. '
      'We’ll chase it with Australia Post or DHL and, if it’s lost, send a replacement or refund once the carrier confirms it.')),
+   ('Parcels returned to sender', p(
+     'We don’t refund orders that are returned to us because the delivery address was wrong or incomplete, or because '
+     'the parcel wasn’t collected from the post office or parcel locker in time.',
+     'We’ll contact you to fix the delivery details, then send your order again once you’ve paid the redelivery cost by '
+     'PayPal invoice or payment request. For orders to the USA, this includes paying the US import duty again. '
+     f'See our {a("Shipping policy", "/shipping-policy")} for details.')),
    ('Cancelling an order', p(
      f'Email {MAIL} as soon as possible. If we haven’t started making your Kreature yet, we’ll cancel it and refund you in full. '
      'Once it has been poured in your chosen options or has shipped, we can’t cancel it for a change of mind.')),
@@ -95,10 +101,16 @@ POLICIES['shipping'] = dict(
      'country, not by us, and are paid by you when the parcel arrives.',
      'You’re responsible for making sure adult products can be legally imported where you live. We don’t ship to the '
      'United Arab Emirates, Saudi Arabia, India, Malaysia or Singapore.')),
-   ('Wrong address or missing parcels', p(
-     'Please check your address at checkout. If you spot a mistake, email us straight away and we’ll fix it before it ships. '
-     'If a parcel comes back to us because the address was wrong or it wasn’t collected, we can send it again once you’ve '
-     f'paid the new postage. Lost or damaged parcels are covered in our {a("Returns & refunds policy", "/refund-policy")}.')),
+   ('Wrong address or parcels not collected', p(
+     'Please check your address at checkout. If you spot a mistake, email us straight away and we’ll fix it before it ships.',
+     'If a parcel is returned to us because the address was wrong or incomplete, or because it wasn’t collected from the '
+     'post office or parcel locker in time, <strong>we don’t refund the order and we don’t cover the cost of sending it '
+     'again</strong>.',
+     'When a parcel comes back to us, we’ll contact you to sort out the delivery problem. Then we’ll send you a PayPal '
+     'invoice or payment request for the new postage. For orders to the USA, this also includes the US import duty, '
+     'which has to be paid again on the new shipment. Once it’s paid, we send your order back out.',
+     'If a parcel comes back because of a carrier mistake and the address you gave us was correct, we’ll send it again '
+     f'at no cost. Lost or damaged parcels are covered in our {a("Returns & refunds policy", "/refund-policy")}.')),
    ('Age', p('Kinky Kreatures is for adults only. By ordering, you confirm you’re 18 or older, and that the person receiving the parcel is too.')),
    ('Questions', p(f'Email {MAIL} – include your order number and we’ll get back to you quickly.')),
   ])

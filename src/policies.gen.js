@@ -33,6 +33,10 @@ export const POLICIES = {
 "html": "<p>If your tracking hasn’t moved for a while or your parcel is marked as delivered but you can’t find it, email us. We’ll chase it with Australia Post or DHL and, if it’s lost, send a replacement or refund once the carrier confirms it.</p>"
 },
 {
+"h": "Parcels returned to sender",
+"html": "<p>We don’t refund orders that are returned to us because the delivery address was wrong or incomplete, or because the parcel wasn’t collected from the post office or parcel locker in time.</p><p>We’ll contact you to fix the delivery details, then send your order again once you’ve paid the redelivery cost by PayPal invoice or payment request. For orders to the USA, this includes paying the US import duty again. See our <a href=\"/shipping-policy\">Shipping policy</a> for details.</p>"
+},
+{
 "h": "Cancelling an order",
 "html": "<p>Email <a href=\"mailto:contact@kinkykreatures.au\">contact@kinkykreatures.au</a> as soon as possible. If we haven’t started making your Kreature yet, we’ll cancel it and refund you in full. Once it has been poured in your chosen options or has shipped, we can’t cancel it for a change of mind.</p>"
 },
@@ -79,8 +83,8 @@ export const POLICIES = {
 "html": "<p><strong>USA:</strong> US import duty is already included in the prices you see, so there’s nothing extra to pay on delivery.</p><p><strong>Other countries:</strong> your country may charge import duty, taxes or handling fees. These are set by your country, not by us, and are paid by you when the parcel arrives.</p><p>You’re responsible for making sure adult products can be legally imported where you live. We don’t ship to the United Arab Emirates, Saudi Arabia, India, Malaysia or Singapore.</p>"
 },
 {
-"h": "Wrong address or missing parcels",
-"html": "<p>Please check your address at checkout. If you spot a mistake, email us straight away and we’ll fix it before it ships. If a parcel comes back to us because the address was wrong or it wasn’t collected, we can send it again once you’ve paid the new postage. Lost or damaged parcels are covered in our <a href=\"/refund-policy\">Returns & refunds policy</a>.</p>"
+"h": "Wrong address or parcels not collected",
+"html": "<p>Please check your address at checkout. If you spot a mistake, email us straight away and we’ll fix it before it ships.</p><p>If a parcel is returned to us because the address was wrong or incomplete, or because it wasn’t collected from the post office or parcel locker in time, <strong>we don’t refund the order and we don’t cover the cost of sending it again</strong>.</p><p>When a parcel comes back to us, we’ll contact you to sort out the delivery problem. Then we’ll send you a PayPal invoice or payment request for the new postage. For orders to the USA, this also includes the US import duty, which has to be paid again on the new shipment. Once it’s paid, we send your order back out.</p><p>If a parcel comes back because of a carrier mistake and the address you gave us was correct, we’ll send it again at no cost. Lost or damaged parcels are covered in our <a href=\"/refund-policy\">Returns & refunds policy</a>.</p>"
 },
 {
 "h": "Age",
