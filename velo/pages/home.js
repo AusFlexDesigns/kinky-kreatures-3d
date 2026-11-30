@@ -36,7 +36,7 @@ async function loadToys() {
     } catch (e) {
         res = await productsV3.queryProducts(query);
     }
-    const list = (res && (res.products || res.items)) || [];
+    const list = (res && res.products) || [];
     return list
         .filter((p) => p && p.slug && p.name && !NOT_TOYS.test(p.slug) && !NOT_TOYS.test(p.name))
         .map((p) => ({ name: String(p.name).replace(/\s+-\s+/, ' – '), url: `${SITE}/product-page/${p.slug}`, desc: firstSentence(p.plainDescription) }))
