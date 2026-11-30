@@ -172,6 +172,8 @@ export const claimOffer = webMethod(Permissions.Anyone, async () => {
                 expirationTime: `${expires}`,
                 usageLimit: 1,
                 limitPerCustomer: 1,
+                limitedToOneItem: false, // whole cart (Wix's default is the cheapest item only)
+                appliesToSubscriptions: false,
                 active: true,
                 scope: { namespace: 'stores' },
                 percentOffRate: OFFER.percent,

@@ -295,7 +295,7 @@ class Offer {
       this.box.innerHTML = `${x}<p class="kko-eye">DONE</p>
         <h2 id="kko-h"><em>10% off</em> is on your cart</h2>
         <div class="kko-code"><span>${esc(r.code)}</span></div>
-        <p>${c.aud > 0 ? `Your cart is now ${money(c.aud)}. ` : ''}The code is yours for the next ${hoursLeft(r.expires)} hours.</p>
+        <p>${c.aud > 0 ? `That's ${money(c.aud * 0.1)} off – your cart is now ${money(c.aud * 0.9)}. ` : ''}The code is yours for the next ${hoursLeft(r.expires)} hours.</p>
         <a class="kko-cta" href="/cart-page">View cart &amp; check out</a>
         <button class="kko-no" type="button" data-close>Keep browsing</button>`;
     } else {
