@@ -7,34 +7,48 @@ import wixWindowFrontend from 'wix-window-frontend';
 import wixEcomFrontend from 'wix-ecom-frontend';
 import wixSeoFrontend from 'wix-seo-frontend';
 import { productsV3 } from '@wix/stores';
-import { getUsPricing, addToCartFor, syncCartCountry, productReviews } from 'backend/kkUsPricing.web';
+import { getUsPricing, addToCartFor, syncCartCountry, productSchema } from 'backend/kkUsPricing.web';
 
 const KK = 'https://cdn.jsdelivr.net/gh/AusFlexDesigns/kinky-kreatures-3d@v14/';
 /** @type {any} */
 const FIELDS = ['MEDIA_ITEMS_INFO', 'PLAIN_DESCRIPTION', 'INFO_SECTION', 'INFO_SECTION_PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES', 'CURRENCY', 'BREADCRUMBS_INFO'];
 
-// Search engines: add the toy's star rating (from Fera reviews) to the product's structured data in the
-// server-rendered page, so Google can show review stars, and name the seller as Kinky Kreatures.
+// Search engines: the Product block in the server-rendered page — name, description, photos, price, stock, seller
+// (Kinky Kreatures) and the toy's star rating from Fera reviews, so Google can show review stars.
+// Wix's own Product markup is turned off (Dashboard → SEO → SEO Settings → Products → Structured data markup).
 async function productSeo(slug) {
     const inBrowser = wixWindowFrontend.rendering.env === 'browser';
-    let info = inBrowser ? wixWindowFrontend.warmupData.get('kkReviews') : null;
+    let info = inBrowser ? wixWindowFrontend.warmupData.get('kkProductLd') : null;
     if (!info) {
-        try { info = await productReviews(slug); } catch (e) { info = null; }
-        if (!inBrowser) wixWindowFrontend.warmupData.set('kkReviews', info || { none: true });
+        try { info = await productSchema(slug); } catch (e) { info = null; }
+        if (!inBrowser) wixWindowFrontend.warmupData.set('kkProductLd', info || { none: true });
     }
-    const sd = wixSeoFrontend.structuredData || [];
-    if (!sd.some((x) => x && x['@type'] === 'Product')) return;
-    const next = sd.map((x) => {
-        if (!x || x['@type'] !== 'Product') return x;
-        const p = { ...x };
-        if (info && info.count > 0) {
-            p.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(info.average), reviewCount: String(info.count), ratingCount: String(info.count), bestRating: '5', worstRating: '1' };
-        }
-        const fix = (o) => (o && o.seller ? { ...o, seller: { '@type': 'Organization', name: 'Kinky Kreatures', url: 'https://www.kinkykreatures.au' } } : o);
-        p.offers = Array.isArray(p.offers) ? p.offers.map(fix) : fix(p.offers);
-        return p;
-    });
-    await wixSeoFrontend.setStructuredData(next);
+    if (!info || info.none || !info.name) return;
+    const offer = {
+        '@type': 'Offer',
+        url: info.url,
+        priceCurrency: info.currency || 'AUD',
+        price: String(info.low != null ? info.low : ''),
+        availability: `https://schema.org/${info.availability || 'InStock'}`,
+        itemCondition: 'https://schema.org/NewCondition',
+        seller: { '@type': 'Organization', name: 'Kinky Kreatures', url: 'https://www.kinkykreatures.au' },
+    };
+    const ld = {
+        '@context': 'https://schema.org/',
+        '@type': 'Product',
+        '@id': info.url + '#product',
+        name: info.name,
+        url: info.url,
+        description: info.description || undefined,
+        image: info.images && info.images.length ? info.images : undefined,
+        brand: { '@type': 'Brand', name: info.brand || 'Kinky Kreatures' },
+        offers: offer,
+    };
+    if (info.rating && info.rating.count > 0) {
+        ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(info.rating.average), reviewCount: String(info.rating.count), ratingCount: String(info.rating.count), bestRating: '5', worstRating: '1' };
+    }
+    const sd = (wixSeoFrontend.structuredData || []).filter((x) => !(x && x['@type'] === 'Product'));
+    await wixSeoFrontend.setStructuredData(sd.concat([JSON.parse(JSON.stringify(ld))]));
 }
 
 $w.onReady(async function () {

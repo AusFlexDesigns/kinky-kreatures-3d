@@ -209,23 +209,51 @@ export const applyOffer = webMethod(Permissions.Anyone, async (code) => {
     }
 });
 
-// ---- Review stars for search engines (product page structured data) ----
+// ---- Product structured data for search engines (product page) ----
+// The product's details plus its star rating from Fera reviews, built here so the product page code can put a
+// complete Product block in the server-rendered page (Wix's own Product markup is turned off in SEO Settings).
 // Fera's public review API; the public key is the same one Fera's widget uses in the browser.
 const FERA_KEY = 'pk_bde2d8b64068b6f1ccceb589b50b6da98035f70481104f6ccce3bed28956c94a';
-export const productReviews = webMethod(Permissions.Anyone, async (slug) => {
+const SITE_URL = 'https://www.kinkykreatures.au';
+const imgUrl = (im) => {
+    if (!im) return '';
+    if (typeof im === 'string') {
+        const m = im.match(/^wix:image:\/\/v1\/([^/#]+)/);
+        return m ? `https://static.wixstatic.com/media/${m[1]}` : (/^https?:/.test(im) ? im : '');
+    }
+    return im.url || (im.id ? `https://static.wixstatic.com/media/${im.id}` : '');
+};
+const plain = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+
+export const productSchema = webMethod(Permissions.Anyone, async (slug) => {
     slug = String(slug || '').toLowerCase();
     if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
     try {
-        const res = await productsV3.getProductBySlug(slug, { fields: [] });
-        const product = (res && (res.product || res)) || {};
-        const id = product._id || product.id;
-        if (!id) return null;
-        const r = await fetch(`https://cdn.fera.ai/api/v3/public/products/${id}/rating.json?api_key=${FERA_KEY}`);
-        if (!r.ok) return null;
-        const j = await r.json();
-        return j && j.count > 0 ? { average: Number(j.average), count: Number(j.count) } : null;
+        const res = await productsV3.getProductBySlug(slug, { fields: ['MEDIA_ITEMS_INFO', 'PLAIN_DESCRIPTION', 'CURRENCY'] });
+        const p = (res && (res.product || res)) || {};
+        const id = p._id || p.id;
+        if (!id || p.visible === false) return null;
+        const items = (p.media && p.media.itemsInfo && p.media.itemsInfo.items) || [];
+        const images = [...new Set([imgUrl(p.media && p.media.main && p.media.main.image)].concat(items.map((x) => imgUrl(x.image))).filter(Boolean))].slice(0, 8);
+        let description = plain(p.plainDescription).replace(/^NOTE:[^.]*\.\s*/i, '');
+        if (description.length > 600) description = description.slice(0, 600).replace(/\s+\S*$/, '') + '…';
+        const low = Number(p.actualPriceRange && p.actualPriceRange.minValue && p.actualPriceRange.minValue.amount);
+        const high = Number(p.actualPriceRange && p.actualPriceRange.maxValue && p.actualPriceRange.maxValue.amount);
+        const status = p.inventory && p.inventory.availabilityStatus;
+        let rating = null;
+        try {
+            const r = await fetch(`https://cdn.fera.ai/api/v3/public/products/${id}/rating.json?api_key=${FERA_KEY}`);
+            if (r.ok) { const j = await r.json(); if (j && j.count > 0) rating = { average: Number(j.average), count: Number(j.count) }; }
+        } catch (e) { rating = null; }
+        return {
+            name: p.name, description, images, brand: (p.brand && p.brand.name) || 'Kinky Kreatures',
+            url: `${SITE_URL}/product-page/${p.slug || slug}`, currency: p.currency || 'AUD',
+            low: low >= 0 ? low : null, high: high >= 0 ? high : null,
+            availability: status === 'OUT_OF_STOCK' ? 'OutOfStock' : (status === 'PARTIALLY_OUT_OF_STOCK' ? 'LimitedAvailability' : 'InStock'),
+            rating,
+        };
     } catch (err) {
-        console.warn('[kk] product reviews', err);
+        console.warn('[kk] product schema', err);
         return null;
     }
 });
