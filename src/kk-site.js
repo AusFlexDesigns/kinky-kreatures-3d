@@ -5,6 +5,8 @@
 // Design and wording come from the approved home page sample (design/home-sample.html via tools/site_from_sample.py).
 import './kk-ship-to.js';
 import './info-pages.js';
+import './policy-pages.js';
+import './account.js';
 import { startOffer } from './kk-offer.js';
 import { CHROME_CSS, STRIP_HTML, FOOTER_HTML } from './site-chrome.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';

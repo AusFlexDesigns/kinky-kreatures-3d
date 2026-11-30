@@ -54,11 +54,11 @@ footer = f'''<footer class="site" role="contentinfo">
         <span class="ausmade"><img class="aum" src="__BASE__assets/home/img/australian-made.webp" alt="Australian Made logo" width="400" height="358" loading="lazy">Australian Made &amp; Owned</span>
       </div>
       {col('Shop', [('All Kreatures', 'shop-kinky-kreatures'), ('Dildos', 'fantasy-dildos'), ('Masturbators', 'fantasy-masturbators'), ('Cock knots', 'fantasy-cock-knots'), ('Sheaths', 'sheaths'), ('Butt plugs', 'fantasy-butt-plugs'), ('Grinders', 'fantasy-grinding-matts'), ('Grinder gloves', 'fantasy-grinder-gloves'), ('Merch', 'kreature-merch')])}
-      {col('Help', [('Toy care', 'silicone-toy-care'), ('Body safe', 'body-safe-certified'), ('Shipping', 'shipping-policy'), ('Returns &amp; refunds', 'refund-policy'), ('FAQ', 'why-kinky-kreatures'), ('Contact us', 'contact-us')])}
+      {col('Help', [('Toy care', 'silicone-toy-care'), ('Body safe', 'body-safe-certified'), ('Safe use', 'safe-use'), ('Shipping', 'shipping-policy'), ('Returns &amp; refunds', 'refund-policy'), ('FAQ', 'why-kinky-kreatures'), ('Contact us', 'contact-us')])}
       {col('Kinky Kreatures', [('Gift cards', 'gift-card'), ('Affiliate program', 'account/my-account'), ('Refer friends', 'refer-friends'), ('Review rewards', 'share-your-kreature'), ('Coming soon', 'kreature-toys-coming-soon'), ('Why Kinky Kreatures', 'why-kinky-kreatures')])}
     </div>
     <div class="fline"><img class="sleepy" src="__BASE__assets/home/img/sleeping-dragon.gif" alt="A little dragon asleep on the footer" width="560" height="373" loading="lazy"></div>
-    <div class="fine"><span>&copy; <span data-year>2026</span> Kinky Kreatures · 18+ only</span><span class="legal"><a href="{S}terms-and-conditions">Terms</a><a href="{S}privacy-policy">Privacy</a><a href="{S}cookies-policy">Cookies</a><a href="{S}llms">AI / LLM info</a></span></div>
+    <div class="fine"><span>&copy; <span data-year>2026</span> Kinky Kreatures · 18+ only</span><span class="legal"><a href="{S}terms-and-conditions">Terms</a><a href="{S}privacy-policy">Privacy</a><a href="{S}cookies-policy">Cookies</a><a href="{S}safe-use">Safe use</a><a href="{S}llms">AI / LLM info</a></span></div>
   </div>
 </footer>'''
 CSS += '\n' + P + ' .mono{width:88px;height:auto;aspect-ratio:430/236;object-fit:contain}'

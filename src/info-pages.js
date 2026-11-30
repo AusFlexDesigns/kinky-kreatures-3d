@@ -467,3 +467,5 @@ class KKShare extends HTMLElement {
   }
 }
 if (!customElements.get('kk-share')) customElements.define('kk-share', KKShare);
+
+export { addStyle, fullWidth, svg, BASE_CSS };
