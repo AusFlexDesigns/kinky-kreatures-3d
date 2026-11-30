@@ -10,7 +10,7 @@ def inline(t):
         pos = m.end()
     out.append(html.escape(t[pos:], quote=False))
     s = ''.join(out)
-    s = re.sub(r'^([A-Z][A-Za-z /&]+):', r'<strong>\1:</strong>', s, count=1)
+    s = re.sub(r'^([A-Z0-9][A-Za-z0-9 /&]*):', r'<strong>\1:</strong>', s, count=1)
     return s
 parts = []; ul = []
 def flush():
