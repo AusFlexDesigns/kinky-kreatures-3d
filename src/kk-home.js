@@ -6,6 +6,15 @@
 // Drawn in the light DOM. Optional attribute us-pricing (JSON) from the page code shows US prices with duty for US visitors.
 import { currentCountry, onCountry, isUs, usPrice, onPricing, localPrice, formatMoney } from './ship-to.js';
 import { PAGE_CSS, PAGE_HTML, runPage } from './home-page.gen.js';
+// Phone tweaks to "This month's favourites" (William, 30 Nov): smaller description text in the photo tiles, the text block
+// sits lower, and the Cock Knots photo is shown 25% smaller (top of the tile) so more of the line-up is visible.
+const MOBILE_TWEAKS = `
+@media (max-width:600px){
+kk-home[part="page"] .bento .tile p{font-size:14.5px;line-height:1.45;margin:6px 0 10px}
+kk-home[part="page"] .bento .tile{padding:22px 22px 18px}
+kk-home[part="page"] .bento .t-knots{background:#060506}
+kk-home[part="page"] .bento .t-knots>img.bg{top:0;bottom:auto;height:75%;object-position:50% 70%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+}`;
 import { fitEditorSandbox } from './editor-sandbox.js';
 import qrcode from 'qrcode-generator';
 
@@ -243,7 +252,7 @@ class KKHome extends HTMLElement {
 
   // ---------- the whole approved home page (design/home-sample.html) ----------
   _page() {
-    if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS + '\n/* the home page has its own reviews section; hide the review app\'s extra home-page carousel (it also adds a second H1) */\n.fera-widget-targetSection--home.fera-testimonialCarousel-widget{display:none!important}'; document.head.appendChild(st); }
+    if (!document.getElementById('kk-home-page-style')) { const st = document.createElement('style'); st.id = 'kk-home-page-style'; st.textContent = PAGE_CSS + '\n/* the home page has its own reviews section; hide the review app\'s extra home-page carousel (it also adds a second H1) */\n.fera-widget-targetSection--home.fera-testimonialCarousel-widget{display:none!important}' + MOBILE_TWEAKS; document.head.appendChild(st); }
     this.innerHTML = PAGE_HTML.split('__BASE__').join(BASE).split('__MODELS__').join(MODELS);
     this.id = 'top';
     // FAQ structured data for search engines and AI answers
