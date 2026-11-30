@@ -150,7 +150,8 @@ const CONTACT_CSS = `
 @media (max-width:900px){.kki.contact .cards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.kki.contact h1{font-size:40px}.kki.contact .lede{font-size:16px}.kki.contact .cards>div{padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.kki.contact .cards .ico{grid-row:span 3}.kki.contact .cards b{margin:0 0 4px}}
 /* Wix form on the Contact page */
-#comp-kvi28hml{border-radius:24px!important;background:linear-gradient(180deg,#160E2A,#0F0A1C)!important;border:1.5px solid rgba(159,125,232,.42)!important;box-shadow:0 24px 70px rgba(136,88,237,.18)}
+#comp-kvi28hml{border-radius:6px!important;background:#120B22!important;box-shadow:0 0 0 30px #120B22,0 0 0 31.5px rgba(159,125,232,.42),0 40px 90px rgba(136,88,237,.22)!important}
+@media (max-width:640px){#comp-kvi28hml{box-shadow:0 0 0 16px #120B22,0 0 0 17.5px rgba(159,125,232,.42)!important}}
 #comp-kvi28hml label,#comp-kvi28hml label *{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;font-size:12px!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#C9B4FF!important}
 #comp-kvi28hml :is(input,textarea){background:#0B0716!important;border:1.5px solid rgba(159,125,232,.45)!important;border-radius:12px!important;color:#fff!important;font:16px Assistant,"Helvetica Neue",Arial,sans-serif!important;box-shadow:none!important}
 #comp-kvi28hml :is(input,textarea):focus{border-color:#C9B4FF!important;box-shadow:0 0 0 3px rgba(201,180,255,.25)!important;outline:none}
