@@ -30,7 +30,7 @@ const PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke=
 const DOWN = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
 class KKShipTo extends HTMLElement {
-  static get observedAttributes() { return ['listening', 'pricing']; }
+  static get observedAttributes() { return ['listening', 'pricing', 'offer-cart', 'offer-result']; }
 
   connectedCallback() {
     if (!document.getElementById('kkst-chip-css')) {
@@ -48,6 +48,10 @@ class KKShipTo extends HTMLElement {
     if (name === 'listening' && n) { this._tell(); setTimeout(() => this._tell(), 600); setTimeout(() => this._tell(), 2500); }
     // the page code answers with the exchange rate for the visitor's currency and the US pricing settings
     if (name === 'pricing' && n) { try { setPricing(JSON.parse(n)); } catch (e) { /* ignore */ } }
+    // "Still deciding?" offer (kk-offer.js): cart state and answers from the page code
+    if ((name === 'offer-cart' || name === 'offer-result') && n) {
+      try { const d = JSON.parse(n); if (name === 'offer-cart') window.__kkOfferCart = d; window.dispatchEvent(new CustomEvent(name === 'offer-cart' ? 'kk:offer-cart' : 'kk:offer-result', { detail: d })); } catch (e) { /* ignore */ }
+    }
   }
 
   _tell() {

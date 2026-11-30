@@ -5,6 +5,7 @@
 // Design and wording come from the approved home page sample (design/home-sample.html via tools/site_from_sample.py).
 import './kk-ship-to.js';
 import './info-pages.js';
+import { startOffer } from './kk-offer.js';
 import { CHROME_CSS, STRIP_HTML, FOOTER_HTML } from './site-chrome.gen.js';
 import { fitEditorSandbox } from './editor-sandbox.js';
 import { currentCountry, onCountry, currencyOf, getPricing, onPricing, isUs, countryName, formatMoney, SITE_CURRENCY } from './ship-to.js';
@@ -121,3 +122,6 @@ class KKCartNote extends HTMLElement {
   }
 }
 if (!customElements.get('kk-cart-note')) customElements.define('kk-cart-note', KKCartNote);
+
+// "Still deciding?" 10% offer (kk-offer.js) — runs once per page, on the live site only.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOffer); else startOffer();

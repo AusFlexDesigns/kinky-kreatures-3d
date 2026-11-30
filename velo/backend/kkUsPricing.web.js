@@ -4,6 +4,7 @@ import { cart, currentCart } from 'wix-ecom-backend';
 import { elevate } from 'wix-auth';
 import { emailSubscriptions } from '@wix/email-subscriptions';
 import { auth } from '@wix/essentials';
+import { coupons } from '@wix/marketing';
 import { US_PRICING, US_ZONE, isUs, STORES_APP_ID, usPrice, basePrices, usOverride, isStoresLine, lineVariant } from 'backend/kkUsPricingCore';
 
 const addToCartAdmin = elevate(cart.addToCart);
@@ -101,4 +102,105 @@ export const getCartSubtotal = webMethod(Permissions.Anyone, async () => {
     let a = Number(c.subtotal && c.subtotal.amount);
     if (!(a >= 0)) a = (c.lineItems || []).reduce((t, li) => t + Number((li.price && li.price.amount) || 0) * (li.quantity || 1), 0);
     return { aud: a };
+});
+
+// ---- "Still deciding?" offer ----
+// A one-off 10% code for shoppers who are hesitating. When it shows is decided in the browser (src/kk-offer.js);
+// the code below makes the code and puts it on the visitor's cart.
+// Every code is unique, single use and expires after 48 hours, so it can't be shared around or stacked:
+// Wix allows one coupon per order, and the offer is never made to a cart that already has a code on it.
+// Needs the npm packages @wix/marketing and @wix/essentials (editor → Packages).
+
+// ===== Settings =====
+const OFFER = {
+    percent: 10,        // % off the whole cart
+    hours: 48,          // how long the code lasts
+    prefix: 'KREATURE', // codes look like KREATURE-7KQ2MX
+};
+// ====================
+
+const createCouponAdmin = auth.elevate(coupons.createCoupon);
+const CODE_RE = new RegExp('^' + OFFER.prefix + '-[A-Z0-9]{6}$');
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I
+
+function randomCode() {
+    let s = '';
+    for (let i = 0; i < 6; i++) s += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+    return OFFER.prefix + '-' + s;
+}
+
+function cartCoupon(c) {
+    const d = (c && c.appliedDiscounts) || [];
+    const x = d.find((a) => a && a.coupon && a.coupon.code);
+    return x ? x.coupon : null;
+}
+
+// What the browser needs to know about the cart.
+function summary(c) {
+    const lines = (c && c.lineItems) || [];
+    if (!lines.length) return { items: 0, aud: 0, coupon: null };
+    const items = lines.reduce((t, li) => t + (li.quantity || 1), 0);
+    let aud = Number(c.subtotal && c.subtotal.amount);
+    if (!(aud >= 0)) aud = lines.reduce((t, li) => t + Number((li.price && li.price.amount) || 0) * (li.quantity || 1), 0);
+    const first = lines[0];
+    const name = (first.productName && (first.productName.translated || first.productName.original)) || '';
+    const cp = cartCoupon(c);
+    return { items, aud, name, coupon: cp ? cp.code : null, ours: !!(cp && CODE_RE.test(String(cp.code).toUpperCase())) };
+}
+
+async function applyCode(code) {
+    await currentCart.updateCurrentCart({ couponCode: code });
+}
+
+export const offerCart = webMethod(Permissions.Anyone, async () => summary(await myCart()));
+
+// Make a code for this visitor and, if they have a cart, put it straight on.
+export const claimOffer = webMethod(Permissions.Anyone, async () => {
+    const c = await myCart();
+    const cp = cartCoupon(c);
+    if (cp) return { ok: false, reason: CODE_RE.test(String(cp.code).toUpperCase()) ? 'already' : 'has-coupon', cart: summary(c) };
+    const now = Date.now();
+    const expires = now + OFFER.hours * 3600 * 1000;
+    let code = '';
+    for (let tries = 0; tries < 3 && !code; tries++) {
+        const attempt = randomCode();
+        try {
+            await createCouponAdmin({
+                name: `Still deciding ${OFFER.percent}% – ${attempt}`,
+                code: attempt,
+                startTime: `${now - 60 * 1000}`,
+                expirationTime: `${expires}`,
+                usageLimit: 1,
+                limitPerCustomer: 1,
+                active: true,
+                scope: { namespace: 'stores' },
+                percentOffRate: OFFER.percent,
+            });
+            code = attempt;
+        } catch (err) {
+            console.error('[kk] offer coupon', err);
+        }
+    }
+    if (!code) return { ok: false, reason: 'error' };
+    let applied = false;
+    if (c && c.lineItems && c.lineItems.length) {
+        try { await applyCode(code); applied = true; } catch (err) { console.error('[kk] offer apply', err); }
+    }
+    return { ok: true, code, expires, percent: OFFER.percent, applied, cart: applied ? summary(await myCart()) : summary(c) };
+});
+
+// Put a code the visitor already unlocked onto their cart (they unlocked it before adding anything).
+export const applyOffer = webMethod(Permissions.Anyone, async (code) => {
+    code = String(code || '').trim().toUpperCase();
+    if (!CODE_RE.test(code)) return { ok: false, reason: 'invalid' };
+    const c = await myCart();
+    if (!c || !c.lineItems || !c.lineItems.length) return { ok: false, reason: 'empty', cart: summary(c) };
+    const cp = cartCoupon(c);
+    if (cp) return { ok: String(cp.code).toUpperCase() === code, reason: 'has-coupon', cart: summary(c) };
+    try {
+        await applyCode(code);
+        return { ok: true, applied: true, code, cart: summary(await myCart()) };
+    } catch (err) {
+        return { ok: false, reason: 'invalid', cart: summary(c) };
+    }
 });
