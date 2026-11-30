@@ -1,10 +1,10 @@
-// "Share your Kreature" – the reward for an honest review posted on r/KinkyKreatures.
+// "Share your Kreature" – the reward for an honest review posted on r/KinkyKreaturesAU.
 // Shared by the claim web methods (backend/kkShare.web.js) and the approval hook (backend/data.js).
 //
 // How it works
-// 1. A customer posts an honest review (good or bad) on r/KinkyKreatures, then fills in the form on /share-your-kreature
+// 1. A customer posts an honest review (good or bad) on r/KinkyKreaturesAU, then fills in the form on /share-your-kreature
 //    with their order number, order email and the link to their post.
-// 2. The claim is checked (real, paid order; email matches; link is a post on r/KinkyKreatures; one claim per order)
+// 2. The claim is checked (real, paid order; email matches; link is a post on r/KinkyKreaturesAU; one claim per order)
 //    and saved to the CMS collection "Share your Kreature claims" (ShareClaims) with status Pending. William is emailed.
 //    Emails go out with the Email Transmissions API (package @wix/email-transmissions) and use the email marketing quota.
 // 3. William opens the claim in the CMS, checks the post, and changes Status to Approved (or Rejected).
@@ -128,11 +128,11 @@ export async function issueReward(claim) {
     try {
         claim.emailSent = await sendEmail(claim.email, `Your ${REWARD.percent}% off code from Kinky Kreatures`, `Thanks for sharing your Kreature!`,
             `<p ${p}>Hi ${esc(claim.firstName || 'there')},</p>`
-            + `<p ${p}>Thanks for posting your review on r/KinkyKreatures. Here's your code for ${REWARD.percent}% off one item on your next order:</p>`
+            + `<p ${p}>Thanks for posting your review on r/KinkyKreaturesAU. Here's your code for ${REWARD.percent}% off one item on your next order:</p>`
             + `<p style="margin:6px 0 16px"><span style="display:inline-block;padding:10px 18px;border-radius:10px;border:2px solid #6BE39A;background:#060506;color:#fff;font-size:24px;font-weight:bold;letter-spacing:.08em">${code}</span></p>`
             + `<p ${p}>Enter it at checkout before ${esc(fmtDate(expires))}. It's single use, takes ${REWARD.percent}% off one item (the lowest-priced item in your cart), and can't be combined with other codes.</p>`
             + `<p ${p}><a style="color:#C9B4FF;font-weight:bold" href="https://www.kinkykreatures.au/shop-kinky-kreatures">Find your next Kreature</a></p>`,
-            `Thanks for posting your review on r/KinkyKreatures. Your code for ${REWARD.percent}% off one item: ${code}. Use it at checkout before ${fmtDate(expires)}.`);
+            `Thanks for posting your review on r/KinkyKreaturesAU. Your code for ${REWARD.percent}% off one item: ${code}. Use it at checkout before ${fmtDate(expires)}.`);
     } catch (e) {
         console.error('[kk] share reward email', e);
         claim.emailSent = false;

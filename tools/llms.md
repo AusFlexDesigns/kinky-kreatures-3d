@@ -84,7 +84,7 @@ Prices are in AUD and vary by size and options.
 
 ## Community
 
-- Reddit: https://www.reddit.com/r/KinkyKreatures/
+- Reddit: https://www.reddit.com/r/KinkyKreaturesAU/
 - Instagram: https://www.instagram.com/kinkykreatures
 - TikTok: https://www.tiktok.com/@kinkykreatures
 - X: https://twitter.com/kinkykreatures

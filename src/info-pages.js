@@ -324,7 +324,7 @@ if (!customElements.get('kk-blog')) customElements.define('kk-blog', KKBlog);
 // Reddit review reward. The page code (velo/pages/share.js) listens for "kk-share" events
 // ({ action: 'submit' | 'check', order, email, link }) and answers with the "share-result" attribute (JSON).
 const SHARE_PCT = 25;
-const SHARE_FLAIR = `Review – got ${SHARE_PCT}% off`; // must match the post flair on r/KinkyKreatures
+const SHARE_FLAIR = `Review – got ${SHARE_PCT}% off`; // must match the post flair on r/KinkyKreaturesAU
 const SHARE_CSS = `
 kk-share{display:block}
 .kki .ssteps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
@@ -358,7 +358,7 @@ kk-share{display:block}
 `;
 const SHARE_ERR = {
   missing: 'Please fill in every field.',
-  link: 'That link doesn’t look like a post on r/KinkyKreatures. Copy the link from your post (it should contain reddit.com/r/KinkyKreatures).',
+  link: 'That link doesn’t look like a post on r/KinkyKreaturesAU. Copy the link from your post (it should contain reddit.com/r/KinkyKreaturesAU).',
   order: 'We couldn’t match that order number and email. Use the email you ordered with, and the number from your order confirmation (like 11153).',
   unpaid: 'That order isn’t paid yet, or was cancelled. Email contact@kinkykreatures.au if that doesn’t sound right.',
   none: 'We couldn’t find a claim for that order number and email.',
@@ -389,14 +389,14 @@ class KKShare extends HTMLElement {
   connectedCallback() {
     if (this._done) return; this._done = true;
     addStyle('kk-info-style', BASE_CSS); addStyle('kk-share-style', SHARE_CSS); fullWidth(this);
-    const sub = 'https://www.reddit.com/r/KinkyKreatures/';
+    const sub = 'https://www.reddit.com/r/KinkyKreaturesAU/';
     this.innerHTML = `<div class="kki share">
 <section class="top" aria-labelledby="kks-h"><div class="wrap">
   <p class="eyebrow">Share your Kreature</p>
   <h1 id="kks-h">Post an honest review, get <em>${SHARE_PCT}% off</em></h1>
-  <p class="lede">Tell the community what you really think of your Kreature on <a class="reddit" href="${sub}" target="_blank" rel="noopener">r/KinkyKreatures</a> – love it, hate it or somewhere in between – and we’ll send you a one-off code for ${SHARE_PCT}% off one item on your next order.</p>
+  <p class="lede">Tell the community what you really think of your Kreature on <a class="reddit" href="${sub}" target="_blank" rel="noopener">r/KinkyKreaturesAU</a> – love it, hate it or somewhere in between – and we’ll send you a one-off code for ${SHARE_PCT}% off one item on your next order.</p>
   <ol class="ssteps">
-    <li>${svg('chat', 'ico')}<div><b>Post your review</b><span>Share your honest thoughts on <a class="reddit" href="${sub}" target="_blank" rel="noopener">r/KinkyKreatures</a>. Photos are welcome.</span></div></li>
+    <li>${svg('chat', 'ico')}<div><b>Post your review</b><span>Share your honest thoughts on <a class="reddit" href="${sub}" target="_blank" rel="noopener">r/KinkyKreaturesAU</a>. Name your Kreature in the post – photos are welcome too.</span></div></li>
     <li>${svg('shield', 'ico')}<div><b>Pick the reward flair</b><span>Pick the ‘${SHARE_FLAIR}’ flair on your post, so readers know you got a reward.</span></div></li>
     <li>${svg('gift', 'ico')}<div><b>Send us the link</b><span>Fill in the form below. Once we’ve checked it, your code arrives by email.</span></div></li>
   </ol>
@@ -407,7 +407,7 @@ class KKShare extends HTMLElement {
     <p class="sub">One reward per order. Your review can be positive or negative – the reward is the same.</p>
     <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" placeholder="e.g. 11153" required><small>It’s in your order confirmation email.</small></label>
     <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required><small>The email on your order confirmation, not your Reddit email.</small></label>
-    <label class="fld"><span>Link to your Reddit post</span><input type="url" name="link" placeholder="https://www.reddit.com/r/KinkyKreatures/comments/…" required></label>
+    <label class="fld"><span>Link to your Reddit post</span><input type="url" name="link" placeholder="https://www.reddit.com/r/KinkyKreaturesAU/comments/…" required></label>
     <label class="tick"><input type="checkbox" name="disclosed" required><span>My post has the review reward flair, and it’s my honest opinion.</span></label>
     <button class="btn" type="submit">Claim my ${SHARE_PCT}% off</button>
     <div class="msg" hidden role="status" aria-live="polite"></div>
@@ -423,7 +423,7 @@ class KKShare extends HTMLElement {
     </form>
     <div class="card" style="margin-top:20px">
       <h3 style="margin-bottom:12px">How to add the flair</h3>
-      <p class="sub" style="margin:0 0 10px">When you create your post on r/KinkyKreatures, tap <b>Add flair</b> (or <b>Flair</b>) and pick:</p>
+      <p class="sub" style="margin:0 0 10px">When you create your post on r/KinkyKreaturesAU, tap <b>Add flair</b> (or <b>Flair</b>) and pick:</p>
       <p class="disc">${SHARE_FLAIR}</p>
     </div>
   </div>
@@ -432,7 +432,7 @@ class KKShare extends HTMLElement {
   <h3 style="margin-bottom:14px">The fine print</h3>
   <ul class="fine">
     <li>The reward is the same whether your review is positive, negative or mixed. We never decline a review because of what it says about us.</li>
-    <li>Your post must be on r/KinkyKreatures, be about a Kreature you bought from us, be written by you, and have the ‘${SHARE_FLAIR}’ flair.</li>
+    <li>Your post must be on r/KinkyKreaturesAU, be about a Kreature you bought from us, be written by you, and have the ‘${SHARE_FLAIR}’ flair.</li>
     <li>One reward per paid order. We may decline posts that are spam, copied, or not a review of the toy.</li>
     <li>The code is ${SHARE_PCT}% off one item (the lowest-priced item in your cart), single use, valid for 90 days, and can’t be combined with other codes.</li>
   </ul>

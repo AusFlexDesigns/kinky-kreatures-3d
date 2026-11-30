@@ -7,8 +7,8 @@ import { REWARD, COLLECTION, DATA_OPTS, notifyOwner, fmtDate } from 'backend/kkS
 
 const searchOrdersAdmin = auth.elevate(orders.searchOrders);
 
-// A post (or share link) on r/KinkyKreatures.
-const REDDIT_RE = /^https?:\/\/(?:(?:www|old|new|np|m|sh)\.)?reddit\.com\/r\/kinkykreatures\/(?:comments|s)\/[a-z0-9]+/i;
+// A post (or share link) on r/KinkyKreaturesAU (or r/KinkyKreatures, if Reddit hands that name back).
+const REDDIT_RE = /^https?:\/\/(?:(?:www|old|new|np|m|sh)\.)?reddit\.com\/r\/kinkykreatures(?:au)?\/(?:comments|s)\/[a-z0-9]+/i;
 
 const clean = (s, max) => String(s == null ? '' : s).trim().slice(0, max || 300);
 const orderNo = (s) => clean(s, 40).replace(/^#/, '').replace(/\s+/g, '');
