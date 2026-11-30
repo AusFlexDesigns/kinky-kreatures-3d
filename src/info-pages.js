@@ -405,7 +405,7 @@ class KKShare extends HTMLElement {
     <h2>Claim your reward</h2>
     <p class="sub">One reward per order. Your review can be positive or negative – the reward is the same.</p>
     <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" placeholder="e.g. 11153" required><small>It’s in your order confirmation email.</small></label>
-    <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required></label>
+    <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required><small>The email on your order confirmation, not your Reddit email.</small></label>
     <label class="fld"><span>Link to your Reddit post</span><input type="url" name="link" placeholder="https://www.reddit.com/r/KinkyKreatures/comments/…" required></label>
     <label class="tick"><input type="checkbox" name="disclosed" required><span>My post says I’m getting a discount from Kinky Kreatures for reviewing, and it’s my own honest opinion.</span></label>
     <button class="btn" type="submit">Claim my ${SHARE_PCT}% off</button>
@@ -416,7 +416,7 @@ class KKShare extends HTMLElement {
       <h2>Already claimed?</h2>
       <p class="sub">Check your claim and see your code once it’s approved.</p>
       <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" required></label>
-      <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required></label>
+      <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required><small>The email on your order confirmation, not your Reddit email.</small></label>
       <button class="btn ghost" type="submit">Check my claim</button>
       <div class="msg" hidden role="status" aria-live="polite"></div>
     </form>
