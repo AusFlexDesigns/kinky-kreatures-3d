@@ -48,10 +48,10 @@ async function productSeo(slug) {
         ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(info.rating.average), reviewCount: String(info.rating.count), ratingCount: String(info.rating.count), bestRating: '5', worstRating: '1' };
     }
     const sd = (wixSeoFrontend.structuredData || []).filter((x) => !(x && x['@type'] === 'Product'));
-    // Changing the structured data makes Wix drop a custom title tag from the page head, so put it back.
-    const title = wixSeoFrontend.title;
     await wixSeoFrontend.setStructuredData(sd.concat([JSON.parse(JSON.stringify(ld))]));
-    if (title) await wixSeoFrontend.setTitle(title);
+    // Changing the structured data makes Wix lose the product's title tag (it falls back to "Product Page"),
+    // so set it again from the product's own SEO settings.
+    if (info.seoTitle) await wixSeoFrontend.setTitle(info.seoTitle);
 }
 
 $w.onReady(async function () {

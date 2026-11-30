@@ -245,8 +245,10 @@ export const productSchema = webMethod(Permissions.Anyone, async (slug) => {
             const r = await fetch(`https://cdn.fera.ai/api/v3/public/products/${id}/rating.json?api_key=${FERA_KEY}`);
             if (r.ok) { const j = await r.json(); if (j && j.count > 0) rating = { average: Number(j.average), count: Number(j.count) }; }
         } catch (e) { rating = null; }
+        const tTag = ((p.seoData && p.seoData.tags) || []).find((t) => t && t.type === 'title' && t.children && !t.disabled);
+        const seoTitle = (tTag && tTag.children) || `${p.name} | Kinky Kreatures`;
         return {
-            name: p.name, description, images, brand: (p.brand && p.brand.name) || 'Kinky Kreatures',
+            name: p.name, seoTitle, description, images, brand: (p.brand && p.brand.name) || 'Kinky Kreatures',
             url: `${SITE_URL}/product-page/${p.slug || slug}`, currency: p.currency || 'AUD',
             low: low >= 0 ? low : null, high: high >= 0 ? high : null,
             availability: status === 'OUT_OF_STOCK' ? 'OutOfStock' : (status === 'PARTIALLY_OUT_OF_STOCK' ? 'LimitedAvailability' : 'InStock'),
