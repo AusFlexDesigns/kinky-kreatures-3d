@@ -81,7 +81,7 @@ export async function notifyOwner(claim) {
         return await sendEmail(REWARD.ownerEmail, `New Reddit review claim – order ${claim.orderNumber}`, 'New review reward claim',
             `<p ${p}><b>Order:</b> ${esc(claim.orderNumber)}<br><b>Name:</b> ${esc(claim.firstName)}<br><b>Toys:</b> ${esc(claim.toys)}</p>`
             + `<p ${p}><b>Post:</b> <a style="color:#C9B4FF" href="${esc(claim.redditUrl)}">${esc(claim.redditUrl)}</a></p>`
-            + `<p ${p}>Check the post is a real review of the toy and says they're getting a discount. Then open the claim and set Status to <b>Approved</b> (or Rejected). The code is made and emailed automatically.</p>`
+            + `<p ${p}>Check the post is a real review of the toy and has the <b>Review – got 25% off</b> flair (add it yourself if they forgot). Then open the claim and set Status to <b>Approved</b> (or Rejected). The code is made and emailed automatically.</p>`
             + `<p ${p}><a style="color:#C9B4FF" href="${REWARD.claimsUrl}">Open the claims in the CMS</a></p>`,
             `New review claim. Order ${claim.orderNumber}, ${claim.firstName}. Post: ${claim.redditUrl}. Approve it in the CMS: ${REWARD.claimsUrl}`);
     } catch (e) {
