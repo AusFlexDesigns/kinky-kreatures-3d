@@ -1,10 +1,12 @@
 // US pricing — called from page code (Velo backend file: backend/kkUsPricing.web.js).
 import { Permissions, webMethod } from 'wix-web-module';
+import { fetch } from 'wix-fetch';
 import { cart, currentCart } from 'wix-ecom-backend';
 import { elevate } from 'wix-auth';
 import { emailSubscriptions } from '@wix/email-subscriptions';
 import { auth } from '@wix/essentials';
 import { coupons } from '@wix/marketing';
+import { productsV3 } from '@wix/stores';
 import { US_PRICING, US_ZONE, isUs, STORES_APP_ID, usPrice, basePrices, usOverride, isStoresLine, lineVariant } from 'backend/kkUsPricingCore';
 
 const addToCartAdmin = elevate(cart.addToCart);
@@ -204,5 +206,26 @@ export const applyOffer = webMethod(Permissions.Anyone, async (code) => {
         return { ok: true, applied: true, code, cart: summary(await myCart()) };
     } catch (err) {
         return { ok: false, reason: 'invalid', cart: summary(c) };
+    }
+});
+
+// ---- Review stars for search engines (product page structured data) ----
+// Fera's public review API; the public key is the same one Fera's widget uses in the browser.
+const FERA_KEY = 'pk_bde2d8b64068b6f1ccceb589b50b6da98035f70481104f6ccce3bed28956c94a';
+export const productReviews = webMethod(Permissions.Anyone, async (slug) => {
+    slug = String(slug || '').toLowerCase();
+    if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
+    try {
+        const res = await productsV3.getProductBySlug(slug, { fields: [] });
+        const product = (res && (res.product || res)) || {};
+        const id = product._id || product.id;
+        if (!id) return null;
+        const r = await fetch(`https://cdn.fera.ai/api/v3/public/products/${id}/rating.json?api_key=${FERA_KEY}`);
+        if (!r.ok) return null;
+        const j = await r.json();
+        return j && j.count > 0 ? { average: Number(j.average), count: Number(j.count) } : null;
+    } catch (err) {
+        console.warn('[kk] product reviews', err);
+        return null;
     }
 });

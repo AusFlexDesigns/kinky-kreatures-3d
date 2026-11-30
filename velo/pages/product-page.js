@@ -5,17 +5,43 @@
 import wixLocationFrontend from 'wix-location-frontend';
 import wixWindowFrontend from 'wix-window-frontend';
 import wixEcomFrontend from 'wix-ecom-frontend';
+import wixSeoFrontend from 'wix-seo-frontend';
 import { productsV3 } from '@wix/stores';
-import { getUsPricing, addToCartFor, syncCartCountry } from 'backend/kkUsPricing.web';
+import { getUsPricing, addToCartFor, syncCartCountry, productReviews } from 'backend/kkUsPricing.web';
 
 const KK = 'https://cdn.jsdelivr.net/gh/AusFlexDesigns/kinky-kreatures-3d@v14/';
 /** @type {any} */
 const FIELDS = ['MEDIA_ITEMS_INFO', 'PLAIN_DESCRIPTION', 'INFO_SECTION', 'INFO_SECTION_PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES', 'CURRENCY', 'BREADCRUMBS_INFO'];
 
+// Search engines: add the toy's star rating (from Fera reviews) to the product's structured data in the
+// server-rendered page, so Google can show review stars, and name the seller as Kinky Kreatures.
+async function productSeo(slug) {
+    const inBrowser = wixWindowFrontend.rendering.env === 'browser';
+    let info = inBrowser ? wixWindowFrontend.warmupData.get('kkReviews') : null;
+    if (!info) {
+        try { info = await productReviews(slug); } catch (e) { info = null; }
+        if (!inBrowser) wixWindowFrontend.warmupData.set('kkReviews', info || { none: true });
+    }
+    const sd = wixSeoFrontend.structuredData || [];
+    if (!sd.some((x) => x && x['@type'] === 'Product')) return;
+    const next = sd.map((x) => {
+        if (!x || x['@type'] !== 'Product') return x;
+        const p = { ...x };
+        if (info && info.count > 0) {
+            p.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(info.average), reviewCount: String(info.count), ratingCount: String(info.count), bestRating: '5', worstRating: '1' };
+        }
+        const fix = (o) => (o && o.seller ? { ...o, seller: { '@type': 'Organization', name: 'Kinky Kreatures', url: 'https://www.kinkykreatures.au' } } : o);
+        p.offers = Array.isArray(p.offers) ? p.offers.map(fix) : fix(p.offers);
+        return p;
+    });
+    await wixSeoFrontend.setStructuredData(next);
+}
+
 $w.onReady(async function () {
     const el = $w('#kkProduct');
     const path = wixLocationFrontend.path;
     const slug = (path[path.length - 1] || '').toLowerCase();
+    const seo = productSeo(slug).catch((err) => console.warn('[kk] product seo', err));
 
     let pages = {};
     try {
@@ -26,12 +52,12 @@ $w.onReady(async function () {
     if (!(pages.pages && pages.pages[slug])) {
         el.collapse();
         $w('#productPage1').expand();
-        return;
+        return seo;
     }
 
     // New layout for this product.
     $w('#productPage1').collapse();
-    if (wixWindowFrontend.rendering.env !== 'browser') return;
+    if (wixWindowFrontend.rendering.env !== 'browser') return seo;
     // Handlers first, so nothing the element says is missed.
     el.on('kk-add-to-cart', async (event) => {
         const d = event.detail || {};
