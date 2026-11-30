@@ -26,7 +26,7 @@ const ENT = { amp: '&', nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', rsquo
 const textOf = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&(#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCharCode(+e.slice(1)) : (ENT[e.toLowerCase()] || ' ')).replace(/\s+/g, ' ').trim();
 const firstSentence = (html) => {
     const paras = String(html || '').split(/<\/p>|<br\s*\/?>/i).map(textOf).filter((t) => t.length >= 80 && !/^note\b/i.test(t));
-    const s = paras[0] || '';
+    const s = (paras[0] || '').replace(/^description:\s*/i, '');
     if (!s) return '';
     const m = s.match(/^.{30,180}?[.!?](?=\s|$)/);
     if (m) return m[0];
