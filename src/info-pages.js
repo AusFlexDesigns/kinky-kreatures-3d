@@ -319,3 +319,144 @@ class KKBlog extends HTMLElement {
   }
 }
 if (!customElements.get('kk-blog')) customElements.define('kk-blog', KKBlog);
+
+// ---------------------------------------------------------------- Share your Kreature (/share-your-kreature)
+// Reddit review reward. The page code (velo/pages/share.js) listens for "kk-share" events
+// ({ action: 'submit' | 'check', order, email, link }) and answers with the "share-result" attribute (JSON).
+const SHARE_PCT = 25;
+const SHARE_CSS = `
+kk-share{display:block}
+.kki .ssteps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.kki .ssteps li{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:18px;background:rgba(22,14,42,.75);border:1px solid var(--line)}
+.kki .ssteps b{display:block;font-family:var(--h);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:#fff;margin-bottom:4px}
+.kki .ssteps span{color:var(--soft);font-size:15px;line-height:1.45}
+.kki .ssteps .ico{width:44px;height:44px;padding:10px;border-radius:14px}
+.kki .sgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.kki .card{padding:clamp(20px,3vw,32px);border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.kki .card h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}
+.kki .card p.sub{color:var(--soft);margin:0 0 18px;font-size:16px}
+.kki .fld{display:block;margin:0 0 14px}
+.kki .fld>span{display:block;font-family:var(--h);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--lav);margin:0 0 6px}
+.kki .fld input[type=text],.kki .fld input[type=email],.kki .fld input[type=url]{width:100%;min-height:50px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line2);background:#0B0716;color:#fff;font:16px Assistant,Arial,sans-serif}
+.kki .fld input:focus{outline:none;border-color:var(--lav);box-shadow:0 0 0 3px rgba(201,180,255,.25)}
+.kki .fld small{display:block;color:var(--soft);font-size:13.5px;margin-top:6px}
+.kki .tick{display:flex;gap:12px;align-items:flex-start;margin:6px 0 18px;color:var(--text);font-size:15px;line-height:1.45;cursor:pointer}
+.kki .tick input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#8858ED}
+.kki .disc{margin:8px 0 0;padding:12px 14px;border-radius:12px;background:rgba(136,88,237,.12);border:1px dashed var(--line2);color:#fff;font-size:15px}
+.kki .msg{margin:16px 0 0;padding:14px 16px;border-radius:14px;font-size:15.5px;line-height:1.5}
+.kki .msg[hidden]{display:none}
+.kki .msg.ok{background:rgba(107,227,154,.12);border:1px solid rgba(107,227,154,.45);color:#d9ffe7}
+.kki .msg.err{background:rgba(255,122,182,.12);border:1px solid rgba(255,122,182,.45);color:#ffe0ee}
+.kki .msg .code{display:inline-block;margin:8px 0 4px;padding:8px 14px;border-radius:10px;background:#0B0716;border:1.5px solid var(--green);font-family:var(--h);font-weight:900;font-size:22px;letter-spacing:.08em;color:#fff;user-select:all}
+.kki .btn[disabled]{opacity:.6;pointer-events:none}
+.kki .fine{color:var(--soft);font-size:14.5px;line-height:1.55;margin:0;padding-left:20px}
+.kki .fine li{margin:0 0 6px}
+.kki .reddit{color:var(--lav);font-weight:700}
+@media (max-width:900px){.kki .sgrid{grid-template-columns:minmax(0,1fr)}.kki .ssteps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.kki .ssteps{gap:8px;margin-top:20px}.kki .ssteps li{padding:12px 14px;gap:12px}.kki .ssteps .ico{width:36px;height:36px;padding:8px;border-radius:11px}}
+`;
+const SHARE_ERR = {
+  missing: 'Please fill in every field.',
+  link: 'That link doesn’t look like a post on r/KinkyKreatures. Copy the link from your post (it should contain reddit.com/r/KinkyKreatures).',
+  order: 'We couldn’t match that order number and email. Use the email you ordered with, and the number from your order confirmation (like 11153).',
+  unpaid: 'That order isn’t paid yet, or was cancelled. Email contact@kinkykreatures.au if that doesn’t sound right.',
+  none: 'We couldn’t find a claim for that order number and email.',
+  error: 'Something went wrong on our side. Please try again, or email contact@kinkykreatures.au.',
+};
+const shareEsc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+class KKShare extends HTMLElement {
+  static get observedAttributes() { return ['share-result']; }
+  attributeChangedCallback(name, o, v) {
+    if (name !== 'share-result' || !v || !this._wait) return;
+    let r; try { r = JSON.parse(v); } catch (e) { r = { ok: false, reason: 'error' }; }
+    const done = this._wait; this._wait = null; done(r);
+  }
+  _ask(detail) {
+    return new Promise((res) => {
+      this._wait = res;
+      this.dispatchEvent(new CustomEvent('kk-share', { detail, bubbles: true }));
+      setTimeout(() => { if (this._wait === res) { this._wait = null; res({ ok: false, reason: 'error' }); } }, 20000);
+    });
+  }
+  _show(box, cls, html) { box.className = 'msg ' + cls; box.innerHTML = html; box.hidden = false; box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  _status(r) {
+    if (r.status === 'approved' && r.code) return `<b>Approved – thanks for sharing!</b> Here’s your code for ${SHARE_PCT}% off one item:<br><span class="code">${shareEsc(r.code)}</span><br>Enter it at checkout${r.expires ? ' before ' + shareEsc(r.expires) : ''}. We’ve emailed it to you too.`;
+    if (r.status === 'rejected') return '<b>This claim wasn’t approved.</b> Email contact@kinkykreatures.au if you have any questions.';
+    return '<b>Got it – your claim is in.</b> We’ll check your post (usually within 2–3 business days) and email your code. You can come back here any time to check.';
+  }
+  connectedCallback() {
+    if (this._done) return; this._done = true;
+    addStyle('kk-info-style', BASE_CSS); addStyle('kk-share-style', SHARE_CSS); fullWidth(this);
+    const sub = 'https://www.reddit.com/r/KinkyKreatures/';
+    this.innerHTML = `<div class="kki share">
+<section class="top" aria-labelledby="kks-h"><div class="wrap">
+  <p class="eyebrow">Share your Kreature</p>
+  <h1 id="kks-h">Post an honest review, get <em>${SHARE_PCT}% off</em></h1>
+  <p class="lede">Tell the community what you really think of your Kreature on <a class="reddit" href="${sub}" target="_blank" rel="noopener">r/KinkyKreatures</a> – love it, hate it or somewhere in between – and we’ll send you a one-off code for ${SHARE_PCT}% off one item on your next order.</p>
+  <ol class="ssteps">
+    <li>${svg('chat', 'ico')}<div><b>Post your review</b><span>Share your honest thoughts on <a class="reddit" href="${sub}" target="_blank" rel="noopener">r/KinkyKreatures</a>. Photos are welcome.</span></div></li>
+    <li>${svg('shield', 'ico')}<div><b>Say you got a reward</b><span>Add one line to your post saying you’re getting a discount from Kinky Kreatures for reviewing.</span></div></li>
+    <li>${svg('gift', 'ico')}<div><b>Send us the link</b><span>Fill in the form below. Once we’ve checked it, your code arrives by email.</span></div></li>
+  </ol>
+</div></section>
+<section class="band"><div class="wrap sgrid">
+  <form class="card" id="kks-form" novalidate>
+    <h2>Claim your reward</h2>
+    <p class="sub">One reward per order. Your review can be positive or negative – the reward is the same.</p>
+    <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" placeholder="e.g. 11153" required><small>It’s in your order confirmation email.</small></label>
+    <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required></label>
+    <label class="fld"><span>Link to your Reddit post</span><input type="url" name="link" placeholder="https://www.reddit.com/r/KinkyKreatures/comments/…" required></label>
+    <label class="tick"><input type="checkbox" name="disclosed" required><span>My post says I’m getting a discount from Kinky Kreatures for reviewing, and it’s my own honest opinion.</span></label>
+    <button class="btn" type="submit">Claim my ${SHARE_PCT}% off</button>
+    <div class="msg" hidden role="status" aria-live="polite"></div>
+  </form>
+  <div>
+    <form class="card" id="kks-check" novalidate>
+      <h2>Already claimed?</h2>
+      <p class="sub">Check your claim and see your code once it’s approved.</p>
+      <label class="fld"><span>Order number</span><input type="text" name="order" inputmode="numeric" autocomplete="off" required></label>
+      <label class="fld"><span>Email you ordered with</span><input type="email" name="email" autocomplete="email" required></label>
+      <button class="btn ghost" type="submit">Check my claim</button>
+      <div class="msg" hidden role="status" aria-live="polite"></div>
+    </form>
+    <div class="card" style="margin-top:20px">
+      <h3 style="margin-bottom:12px">Copy this into your post</h3>
+      <p class="disc">I received a ${SHARE_PCT}% discount from Kinky Kreatures for posting this review. All opinions are my own.</p>
+    </div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h3 style="margin-bottom:14px">The fine print</h3>
+  <ul class="fine">
+    <li>The reward is the same whether your review is positive, negative or mixed. We never decline a review because of what it says about us.</li>
+    <li>Your post must be on r/KinkyKreatures, be about a Kreature you bought from us, be written by you, and say that you’re getting a discount for reviewing.</li>
+    <li>One reward per paid order. We may decline posts that are spam, copied, or not a review of the toy.</li>
+    <li>The code is ${SHARE_PCT}% off one item (the lowest-priced item in your cart), single use, valid for 90 days, and can’t be combined with other codes.</li>
+  </ul>
+</div></section></div>`;
+    const wire = (formSel, action, onOk) => {
+      const f = this.querySelector(formSel); const box = f.querySelector('.msg'); const btn = f.querySelector('button');
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const d = { action, order: f.order.value.trim(), email: f.email.value.trim() };
+        if (f.link) d.link = f.link.value.trim();
+        if (!d.order || !d.email || (f.link && !d.link)) return this._show(box, 'err', SHARE_ERR.missing);
+        if (f.disclosed && !f.disclosed.checked) return this._show(box, 'err', 'Please tick the box to confirm your post says you’re getting a discount for reviewing.');
+        btn.disabled = true;
+        const r = await this._ask(d);
+        btn.disabled = false;
+        if (r && r.ok) onOk(f, box, r); else this._show(box, 'err', SHARE_ERR[(r && r.reason) || 'error'] || SHARE_ERR.error);
+      });
+    };
+    wire('#kks-form', 'submit', (f, box, r) => {
+      if (r.reason !== 'already') { this._show(box, 'ok', this._status(r)); f.reset(); return; }
+      const more = r.status === 'approved' && r.code ? this._status(r)
+        : r.status === 'rejected' ? 'It wasn’t approved – email contact@kinkykreatures.au if you have any questions.'
+        : 'We’re still checking your post and will email your code soon.';
+      this._show(box, r.status === 'rejected' ? 'err' : 'ok', '<b>You’ve already claimed for this order.</b><br>' + more);
+    });
+    wire('#kks-check', 'check', (f, box, r) => this._show(box, r.status === 'rejected' ? 'err' : 'ok', this._status(r)));
+  }
+}
+if (!customElements.get('kk-share')) customElements.define('kk-share', KKShare);
