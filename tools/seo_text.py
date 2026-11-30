@@ -13,18 +13,30 @@ def h2(t): return f'<h2 class="font_2">{esc(t)}</h2>'
 def h3(t): return f'<h3 class="font_4">{esc(t)}</h3>'
 def p(t): return f'<p class="font_8">{esc(t)}</p>'
 def ul(items): return '<ul class="font_8">' + ''.join(f'<li><p class="font_8">{esc(i)}</p></li>' for i in items) + '</ul>'
+SITE = 'https://www.kinkykreatures.au'
+def a(t, href): return f'<a href="{SITE}{href}">{esc(t)}</a>'
+# list of (link text, path, rest of the line)
+def ula(items): return '<ul class="font_8">' + ''.join(f'<li><p class="font_8">{a(t, h)}{esc(r)}</p></li>' for t, h, r in items) + '</ul>'
 
 home = [
  h1('Kinky Kreatures – hand-poured fantasy adult toys, made in Brisbane, Australia'),
  p('Meet your next Kreature. Dragons, tentacles, wolves and unicorns – sculpted in-house, poured in body-safe platinum silicone and made to order in the colours you choose. Platinum-cured silicone, vegan, ships in 2–5 business days, with 3D and AR on every toy.'),
  h2('Shop by type'),
- ul(['Fantasy dildos', 'Fantasy masturbators', 'Wearable cock knots', 'Wearable sheaths', 'Grinding mats and pads', 'Grinder gloves', 'Fantasy butt plugs', 'Household objects – soda and Monster can toys']),
+ ula([('Fantasy dildos', '/fantasy-dildos', ' – dragons, tentacles, wolves and unicorns'),
+      ('Fantasy masturbators', '/fantasy-masturbators', ''),
+      ('Wearable cock knots', '/fantasy-cock-knots', ''),
+      ('Wearable sheaths', '/sheaths', ''),
+      ('Grinding mats and pads', '/fantasy-grinding-matts', ''),
+      ('Grinder gloves', '/fantasy-grinder-gloves', ''),
+      ('Fantasy butt plugs', '/fantasy-butt-plugs', ''),
+      ('Household objects', '/objects', ' – soda and Monster can toys'),
+      ('Shop every Kreature', '/shop-kinky-kreatures', '')]),
  h2("This month's favourites"),
- ul(['Cock Knots – slip it on for a thrilling, canine-style knot. Six designs, two fits.',
-     'Cyber Tech – three cyberpunk pieces in the Syndicate Collection.',
-     'Tiamat – the five-headed dragon queen, as a hand-held masturbator.',
-     'Sole and Duo Sole – for the love of feet, toes, heels and arches.',
-     'Soda Toys – soda or Monster can, in silicone.']),
+ ula([('Cock Knots', '/fantasy-cock-knots', ' – slip it on for a thrilling, canine-style knot. Six designs, two fits.'),
+      ('Cyber Tech', '/product-page/cybertech-syndicatecollection', ' – three cyberpunk pieces in the Syndicate Collection.'),
+      ('Tiamat', '/product-page/tiamat-dragon-goddess-masturbator', ' – the five-headed dragon queen, as a hand-held masturbator.'),
+      ('Sole and Duo Sole', '/product-page/foot-fetish-sole', ' – for the love of feet, toes, heels and arches.'),
+      ('Soda Toys', '/product-page/coke-monster-soda-can', ' – soda or Monster can, in silicone.')]),
  h2('Every Kreature, to scale'),
  p('Every Kreature is shown at the same scale next to a 375 ml soda can, using real outlines from our 3D files. Each product page has the exact length, width and diameters for every size.'),
  h2('Pour it your way'),
@@ -45,6 +57,14 @@ for _k, label, qs in FAQ:
     for q, a_ in qs:
         home.append(p(q)); home.append(p(plain(a_)))
 home.append(p('Still stuck? Email contact@kinkykreatures.au and a real human in Brisbane will get back to you.'))
+home.append(h2('More from Kinky Kreatures'))
+home.append(ula([('Silicone toy care', '/silicone-toy-care', ' – cleaning, storage and lube'),
+                 ('Body safe certified silicone', '/body-safe-certified', ''),
+                 ('Why Kinky Kreatures', '/why-kinky-kreatures', ''),
+                 ('Gift cards', '/gift-card', ''),
+                 ('Fantasy sex blog', '/blog', ' – new drops, news and guides'),
+                 ('Shipping policy', '/shipping-policy', ''),
+                 ('Contact us', '/contact-us', '')]))
 
 CARE = [
  ('Cleaning', 'Wash your Kreature before and after every use with warm water and a mild soap. Skip harsh chemicals like alcohol or bleach – they can damage the surface of the silicone.'),
@@ -82,4 +102,10 @@ blog = [h1('Fantasy sex blog'),
 
 out = {k: ''.join(v) for k, v in {'home': home, 'care': care, 'why': why, 'blog': blog}.items()}
 json.dump(out, open(os.path.join(os.path.dirname(__file__), 'seo_text.json'), 'w'), ensure_ascii=False)
+# The home page code sets this HTML itself (server-side), so links come through exactly; the editor copy is only a fallback.
+hp = os.path.join(os.path.dirname(__file__), '..', 'velo', 'pages', 'home.js')
+src = open(hp).read()
+line = 'const SEO_HTML = ' + json.dumps(out['home'], ensure_ascii=False) + ';'
+src = re.sub(r'^const SEO_HTML = .*;$', lambda m: line, src, flags=re.M)
+open(hp, 'w').write(src)
 print({k: len(v) for k, v in out.items()})
