@@ -148,7 +148,7 @@ const CONTACT_CSS = `
 .kki.contact .formhead{padding:clamp(36px,5vw,56px) 0 0;text-align:center}
 .kki.contact .formhead p{color:var(--soft);margin:10px auto 0;max-width:52ch}
 @media (max-width:900px){.kki.contact .cards{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.kki.contact h1{font-size:40px}.kki.contact .lede{font-size:16px}.kki.contact .cards>div{padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.kki.contact .cards .ico{grid-row:span 3}.kki.contact .cards b{margin:0 0 4px}}
+@media (max-width:640px){.kki.contact h1{font-size:40px}.kki.contact .lede{font-size:16px}.kki.contact .cards>div{padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.kki.contact .cards .ico{grid-row:span 3}.kki.contact .cards b{margin:0 0 4px}.kki.contact .cards a,.kki.contact .cards span{font-size:15.5px}}
 /* Wix form on the Contact page */
 #comp-kvi28hml{border-radius:6px!important;background:#120B22!important;box-shadow:0 0 0 30px #120B22,0 0 0 31.5px rgba(159,125,232,.42),0 40px 90px rgba(136,88,237,.22)!important}
 @media (max-width:640px){#comp-kvi28hml{box-shadow:0 0 0 16px #120B22,0 0 0 17.5px rgba(159,125,232,.42)!important}}
