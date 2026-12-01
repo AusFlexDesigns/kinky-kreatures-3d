@@ -108,7 +108,7 @@ script, n = re.subn(r"const stChar = document\.getElementById\('stChar'\);\ncons
 # 5. This Month's Favourites: full-resolution photos from the site's Wix media (the sample's copies were small).
 WIX = 'https://static.wixstatic.com/media/{0}/v1/fill/w_{2},h_{3},al_c,q_85/{1}.webp'  # cropped to each card's shape at 2x its desktop size
 SIZE = {'b-cock-knots': (1520, 836), 'b-cyber': (760, 836), 'b-tiamat': (760, 480), 'b-sole': (760, 480), 'b-soda': (760, 480)}
-BENTO = {'b-cock-knots': '50feb9_3eba8b8c0e8340df90f1c4a1340b7726~mv2.jpg', 'b-cyber': '50feb9_764e10421d8b450aba402aa0aeccade4~mv2.jpg',
+BENTO = {'b-cock-knots': '50feb9_b665c3d70b554e68a3fac28c6d806d38~mv2.jpg', 'b-cyber': '50feb9_764e10421d8b450aba402aa0aeccade4~mv2.jpg',
          'b-tiamat': '50feb9_950053525fb34c11a565df0cca2cb818~mv2.jpg', 'b-sole': '50feb9_cf07f121ad804ab98281b1f949d86213~mv2.jpg',
          'b-soda': '50feb9_b37214ffafd2475e915e9703dccbede0~mv2.jpg'}
 # Tiamat: cropped in on the toy so it fills more of the card, sitting right of the text (William, 29 Nov).
@@ -119,6 +119,14 @@ for name, mid in BENTO.items():
     url = WIX.format(mid, name, *SIZE[name])
     if '/v1/crop/' in mid: url = url.replace('/v1/fill/', '/fill/')
     main, n = re.subn(r'src="img/' + name + r'\.webp"', 'src="' + url + '"', main); assert n == 1, name
+
+# 5b. Cock Knots card: new studio render of all six knots (William, 1 Dec). Wider screens get a wide version with the knots on
+#     the right and the dark background extended under the title; phones (one narrow column) get the square render.
+KNOTS_SQ = 'https://static.wixstatic.com/media/50feb9_0cb8e0684a7740febaf803ec6d40738c~mv2.jpg/v1/fill/w_800,h_800,al_c,q_85/b-cock-knots-square.webp'
+main, n = re.subn(r'(<img class="bg" src="[^"]*b-cock-knots\.webp" alt="[^"]*" loading="lazy">)',
+                  r'\1\n        <img class="bg sq" src="' + KNOTS_SQ + '" alt="" loading="lazy">', main); assert n == 1, 'knots img'
+scoped += ('\n' + P + ' .t-knots>img.bg{object-position:100% 50%}' + P + ' .t-knots>img.sq{display:none}'
+           + '@media (max-width:600px){' + P + ' .t-knots>img.bg:not(.sq){display:none}' + P + ' .t-knots>img.sq{display:block}}')
 
 # 6. Cyber Tech: the trio photo from Wix media (no name labels), bigger in the card. Soda Toys: the red and green cans
 #    photo used on the product page, on the right of the card (William, 29 Nov).
@@ -263,7 +271,7 @@ scoped += ('\n@media (max-width:980px){' + P + ' .hero .wrap{display:flex;flex-d
            + P + ' .hero .proof,' + P + ' .hero .trust{order:2}' + P + ' .hero .proof{margin-top:26px}}')
 
 # 13. Cock Knots card on narrow screens: show more of the right side of the photo, so the next knot is in view (William, 29 Nov).
-scoped += '\n' + P + ' .t-knots>img.bg{object-position:72% 70%}'
+# (replaced 1 Dec by the new render, see 5b)
 
 # 14. Phones only: Tiamat photo shifted right, Sole photo shifted left (William, 29 Nov).
 scoped += '\n@media (max-width:760px){' + P + ' .t-tiamat>img.bg{object-position:28% 50%}' + P + ' .t-sole>img.bg{object-position:82% 50%}}'

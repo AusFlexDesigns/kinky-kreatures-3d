@@ -13,7 +13,7 @@ const MOBILE_TWEAKS = `
 kk-home[part="page"] .bento .tile p{font-size:14.5px;line-height:1.45;margin:6px 0 10px}
 kk-home[part="page"] .bento .tile{padding:22px 22px 18px}
 kk-home[part="page"] .bento .t-knots{background:#060506}
-kk-home[part="page"] .bento .t-knots>img.bg{top:0;bottom:auto;height:75%;object-position:50% 70%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+kk-home[part="page"] .bento .t-knots>img.bg{top:0;bottom:auto;height:78%;object-position:50% 52%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 }`;
 import { fitEditorSandbox } from './editor-sandbox.js';
 import qrcode from 'qrcode-generator';
