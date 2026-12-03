@@ -63,13 +63,19 @@
    "icon": "aumade",
    "title": "Australian Made Certified",
    "text": "Handmade in Australia from soft-touch, skin-safe silicone. Every pour is one of a kind."
+  },
+  {
+   "warn": true,
+   "title": "Vaginal use only – not for anal use",
+   "text": "Drink cans have no flared base, so they can get lost inside if used anally. See Important safety below."
   }
  ],
  "description": "<p>Quench your thirst for excitement. Our novelty drink-can insertables capture the iconic shape and tactile familiarity of classic beverage cans, in body-safe silicone.</p><p>From the curves to the textured rims and body, every part is crafted to delight the senses and look like the real thing. Choose the classic soda can or the high-energy Monster design.</p><h3>Make it yours</h3><p>Pick your can and density, then list one or two colours and/or glitters (tap the colour box to see the full colour chart). No colours listed? We'll choose a stunning combination for you. Made to order – ships in 2–5 business days in plain, unmarked packaging.</p>",
  "sections": [
   {
    "title": "Important safety",
-   "html": "<p><strong>Vaginal use only.</strong> These novelty toys do not have a flared base or a retrieval cord. Inserting them into the rectum or any other internal cavity creates a high risk of internal loss, which may require medical intervention for removal.</p><p>Kinky Kreatures accepts no liability for misuse or failure to follow these safety guidelines. Please play safe and responsibly.</p>"
+   "html": "<p><strong>Vaginal use only. Not for anal use.</strong> These novelty toys do not have a flared base or a retrieval cord. Inserting them into the rectum or any other internal cavity creates a high risk of internal loss, which may require medical intervention for removal.</p><p>Please read our <a href=\"/safe-use\">Safe use guide</a> before you play. To the extent the law allows, Kinky Kreatures isn't responsible for injury caused by using this product in a way it isn't designed for.</p>",
+   "warn": true
   },
   {
    "title": "Materials & Colours",

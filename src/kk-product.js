@@ -138,6 +138,8 @@ const ICON = {
 // a pointing hand for the touch hints (original drawing)
 const FINGER = '<svg class="kkp-finger" width="40" height="48" viewBox="0 0 42 48" aria-hidden="true"><circle class="kkp-tap" cx="15" cy="7.5" r="7" fill="rgba(255,255,255,.45)"/><path d="M11.5 26V7.5a3.5 3.5 0 0 1 7 0V18a3.2 3.2 0 0 1 6.4 0v1.5a3.2 3.2 0 0 1 6.4 0V21a3.2 3.2 0 0 1 6.4 0v9c0 8-5 14-13 14h-3c-4.5 0-7.5-2-10-6l-6-9a3.4 3.4 0 0 1 5.6-3.8z" fill="#fff" stroke="#150A33" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.5 18v6M24.9 19.5v5M31.3 21v4" stroke="#150A33" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const icon = (k, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+// Amber warning triangle, for safety notices (section "warn": true, feature "warn": true in a page file).
+const WARN_ICON = '<svg class="kkp-warn-ico" aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#FFC64D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5L29 27.5H3z" fill="rgba(255,198,77,.14)"/><path d="M16 13v7"/><circle cx="16" cy="23.6" r="1.1" fill="#FFC64D" stroke="none"/></svg>';
 const FEATURE_ICON = {
   tentacle: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30L13.6 27.7L13.4 25.6L13.4 23.6L13.6 21.9L14 20.3L14.7 18.8L15.8 17.4L17.3 15.9L18.9 14.4L20.3 13L21.5 11.6L22.5 10.2L23.3 8.7L23.6 7L23.5 5.2L22.8 3.5L21.7 2.3L20.3 1.8L18.9 1.7L17.6 2.2L16.6 3.3L16.2 4.7L16.5 6L17 6.7L17.8 7.1L18.5 7.2L19.2 7L19.7 6.6L20 6L20 5.3L19.5 5.5L19.4 5.9L19.1 6.1L18.8 6.1L18.5 6L18.2 5.9L18.1 5.6L18 5.3L18.1 4.7L18.4 4.3L18.8 4.1L19.2 4.1L19.7 4.3L20.1 4.6L20.3 5.1L20.4 5.9L20.3 6.8L19.9 7.5L19.3 8.3L18.4 9.2L17.2 10.3L15.6 11.5L13.9 12.9L12 14.6L10.3 16.6L9.1 18.8L8.3 21.2L7.8 23.7L7.7 26.2L7.7 28.9L7.9 30.9Z"/><circle cx="10.3" cy="27.3" r="1.5"/><circle cx="10.8" cy="21.2" r="1.4"/><circle cx="13.5" cy="16" r="1.2"/><circle cx="18.1" cy="12" r="1.1"/><circle cx="21" cy="8.8" r="0.9"/><circle cx="21.8" cy="5.5" r="0.8"/></svg>',
   hexagon: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linejoin="round"><polygon points="9.2,4.3 22.7,4.3 29.5,16 22.7,27.6 9.2,27.6 2.5,16"/><path d="M16 16L9.2 4.3M16 16L22.7 4.3M16 16L29.5 16M16 16L22.7 27.6M16 16L9.2 27.6M16 16L2.5 16" stroke-width="0.9" opacity="0.6"/><polygon points="12.6,10.1 19.3,10.1 22.7,16 19.3,21.8 12.6,21.8 9.2,16" stroke-width="0.9" opacity="0.6"/><polygon points="9.2,4.3 19,10.7 25.7,16 17.8,19.2 11.4,23.9 11.6,16" fill="#FF7AB6" fill-opacity="0.5" stroke="#FF7AB6"/></svg>',
@@ -156,6 +158,7 @@ const FEATURE_ICON = {
   lotus: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26c-3-3-4-8-0-16 4 8 3 13 0 16z"/><path d="M16 26c-5 0-10-4-11-11 6 1 9 5 11 11zM16 26c5 0 10-4 11-11-6 1-9 5-11 11z"/><path d="M5 29h22" stroke="#FF7AB6"/></svg>',
   chip: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="14" height="14" rx="2"/><rect x="13" y="13" width="6" height="6" stroke="#FF7AB6"/><path d="M13 9V4M19 9V4M13 28v-5M19 28v-5M9 13H4M9 19H4M28 13h-5M28 19h-5"/></svg>',
   wave: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#C9B4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-4 6 4 10 0s6 4 10 0 4-2 6 0"/><path d="M3 20c4-4 6 4 10 0s6 4 10 0 4-2 6 0" stroke="#FF7AB6"/></svg>',
+  warning: WARN_ICON,
   aumade: `<img src="${AU_MADE}" alt="Australian Made logo" width="52" height="47" style="object-fit:contain" loading="lazy">`,
 };
 
@@ -361,6 +364,13 @@ const CSS = `
 @media (max-width:820px){.kkp-fg{grid-template-columns:minmax(0,1fr)}}
 .kkp-cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px}
 .kkp-cards .kkp-card h2{font-size:20px;font-weight:900;text-transform:uppercase}
+.kkp-card.warn{border:1.5px solid rgba(255,198,77,.6);background:linear-gradient(160deg,rgba(255,198,77,.13),rgba(255,198,77,.03) 60%),var(--card)}
+.kkp-card.warn h2{display:flex;align-items:center;gap:12px;color:#FFD87A}
+.kkp-card.warn h2 .kkp-warn-ico{flex:0 0 auto;width:34px;height:34px}
+.kkp-card.warn .kkp-rich strong{color:#FFD87A}
+.kkp-feat .kkp-card.warn{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px}
+.kkp-feat .kkp-card.warn h3{color:#FFD87A}
+.kkp-feat .kkp-card.warn p{color:var(--text)}
 .kkp-dets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
 .kkp details{padding:20px 24px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .kkp summary{cursor:pointer;font:800 14px/1.3 Montserrat,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
@@ -766,7 +776,7 @@ class KKProductPage extends HTMLElement {
   </section>
 
   ${(x.features || []).length ? `<section class="kkp-sec" aria-labelledby="kkp-love"><h2 id="kkp-love">Why you'll love ${esc(x.shortName || main)}</h2>
-    <div class="kkp-feat">${x.features.map((f) => `<div class="kkp-card">${FEATURE_ICON[f.icon] || ''}<div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></div></div>`).join('')}</div></section>` : ''}
+    <div class="kkp-feat">${x.features.map((f) => `<div class="kkp-card${f.warn ? ' warn' : ''}"${f.warn ? ' role="note"' : ''}>${f.warn ? WARN_ICON : FEATURE_ICON[f.icon] || ''}<div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></div></div>`).join('')}</div></section>` : ''}
 
   ${desc ? `<section class="kkp-sec" aria-labelledby="kkp-about"><h2 id="kkp-about">About ${esc(x.shortName || main)}</h2><div class="kkp-card kkp-rich">${cleanHTML(desc)}</div></section>` : ''}
   ${(x.videos || []).length ? videoSection(x.videos) : ''}
@@ -801,7 +811,7 @@ class KKProductPage extends HTMLElement {
     <div class="kkp-qrbox"><div class="kkp-qr" data-qr></div><p>On a computer? Scan to open it on your phone.</p></div>
   </section>` : ''}
 
-  ${cards.length ? `<section class="kkp-sec kkp-cards" style="--n:${Math.min(cards.length, 3)}">${cards.map((s) => `<div class="kkp-card"><h2>${esc(s.title)}</h2><div class="kkp-rich">${cleanHTML(s.html)}</div></div>`).join('')}</section>` : ''}
+  ${cards.length ? `<section class="kkp-sec kkp-cards" style="--n:${Math.min(cards.length, 3)}">${cards.map((s) => `<div class="kkp-card${s.warn ? ' warn' : ''}"${s.warn ? ' role="note"' : ''}><h2>${s.warn ? WARN_ICON : ''}${esc(s.title)}</h2><div class="kkp-rich">${cleanHTML(s.html)}</div></div>`).join('')}</section>` : ''}
   ${dets.length ? `<section class="kkp-dets" aria-label="More information">${dets.map((s) => `<details><summary>${esc(s.title)}</summary><div class="kkp-rich">${cleanHTML(s.html)}</div></details>`).join('')}</section>` : ''}
   ${this._rev ? this._reviewsHTML(main) : ''}
 </div>`;
