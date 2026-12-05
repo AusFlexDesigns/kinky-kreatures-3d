@@ -283,7 +283,7 @@ scoped += '\n@media (max-width:760px){' + P + ' .chart{transform:none}}'
 main, n = re.subn(r'\s*<div class="cta"><a class="btn" href="#top">Spin every Kreature in 3D</a></div>', '', main); assert n == 1, 'spin button'
 
 # 17. Size chart: each Kreature outline opens its product page (William, 29 Nov).
-SIL_PAGE = {'kraken': 'kraken-the-tentacle', 'krescent': 'krescent-the-unicorn', 'giga': 'giga-the-cut-flared-dragon-dildo', 'kaio': 'kaio-the-wolf',
+SIL_PAGE = {'kraken': 'kraken-the-tentacle', 'krescent': 'krescent-the-unicorn', 'komet': 'komet-the-unicorn', 'giga': 'giga-the-cut-flared-dragon-dildo', 'kaio': 'kaio-the-wolf',
             'cyber-tech': 'cybertech-syndicatecollection', 'kaden': 'kaden-the-dragon-tail', 'draco': 'draco-the-lava-dragon', 'zilla': 'zilla-the-dragon',
             'slime': 'slime-monster-knot', 'octoplug': 'octoplug-butt-plug', 'kristal': 'kristal-the-dragon-egg'}
 old_toy = 'return `<div class="toy" tabindex="0" title="${esc(name)} – ${h} cm tall"><img src="sil/${k}.png" alt="${esc(name)} outline, ${h} cm tall" style="height:${h * pc}px"><span class="lbl"><b>${esc(name)}</b>${h} cm</span></div>`;'
