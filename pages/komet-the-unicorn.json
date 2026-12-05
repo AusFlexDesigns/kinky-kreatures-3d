@@ -1,0 +1,96 @@
+{
+ "model": "unicorn-head",
+ "shortName": "Komet",
+ "eyebrow": "UNICORN · MADE TO ORDER",
+ "hook": "A cheeky, starry-eyed unicorn with a tall spiral horn studded with little raised stars.",
+ "optionLabels": {
+  "DENSITY": "Density"
+ },
+ "chips": {
+  "DENSITY": {
+   "Soft": {
+    "label": "Soft"
+   },
+   "Ultra Soft": {
+    "label": "Ultra soft"
+   }
+  }
+ },
+ "viewer": {
+  "base": "suction"
+ },
+ "colours": {
+  "modifier": "Colour",
+  "max": 2
+ },
+ "features": [
+  {
+   "icon": "sparkle",
+   "title": "Star-studded horn",
+   "text": "Little raised stars scattered up the horn for gentle texture."
+  },
+  {
+   "icon": "wave",
+   "title": "Spiral ribbon",
+   "text": "A raised ribbon winds around the horn from base to tip."
+  },
+  {
+   "icon": "suction",
+   "title": "Suction cup base",
+   "text": "Sticks to any smooth, flat surface for hands-free play."
+  },
+  {
+   "icon": "aumade",
+   "title": "Australian Made Certified",
+   "text": "Handmade in Australia from soft-touch, skin-safe silicone. Every pour is one of a kind."
+  }
+ ],
+ "description": "<p>Meet Komet, the cheekiest unicorn in the herd – a chubby, starry-eyed head with pointy ears, a swept mane and a tall spiral horn made for play.</p><p>The horn tapers to a smooth, rounded tip, with a raised spiral ribbon and little embossed stars adding gentle texture all the way down. Komet's head doubles as a big, easy-to-grip handle, and the wide suction cup base keeps it standing proud for hands-free fun.</p><h3>Explore Komet in 3D</h3><p>Spin it, slide the diameter ring to measure the horn at any point, compare it with a soda or Monster can, and tap the AR button on your phone to see it at real size in your room.</p><h3>Why you'll love Komet</h3><ul><li>Tall spiral horn with a smooth, rounded tip</li><li>Raised spiral ribbon and embossed stars for gentle texture</li><li>Chunky unicorn head – easy to hold</li><li>Suction cup base for hands-free play</li><li>Soft or ultra-soft silicone</li><li>Handmade in Australia from skin-safe silicone – Australian Made Certified</li></ul><h3>Make it yours</h3><p>Pick your density, then list two colours and/or glitters (tap the colour box to see the full colour chart). No colours listed? We'll choose a stunning combination for you. Made to order – ships in 2–5 business days in plain, unmarked packaging.</p>",
+ "sections": [
+  {
+   "title": "Materials & Colours",
+   "html": "<p>Komet is handmade in Australia from high-grade, skin-safe, soft-touch silicone (choose soft or ultra soft). All our silicone toys are <strong>Australian Made Certified</strong>.</p><p><strong>Colours:</strong> list two colours and/or glitters when you order – tap “View full colour chart” in the colour picker. The charts are a reference guide only: colours shift once mixed into silicone, and every pour is unique. If no colours are listed, we'll select a stunning combination for you.</p>"
+  },
+  {
+   "title": "Ways to Play",
+   "html": "<p><strong>Ride it:</strong> the suction cup base holds Komet to any smooth, flat surface for hands-free play.</p><p><strong>Hold it:</strong> grip the head and let the spiral ribbon and stars do the work.</p><p>Inclusive by design – made for all genders and preferences, solo or together.</p>"
+  }
+ ],
+ "cardSections": [
+  "Materials & Colours",
+  "Ways to Play"
+ ],
+ "sizes": [
+  {
+   "label": "One size",
+   "lengthCm": 28.7,
+   "hornCm": 18.0,
+   "hornBaseCm": 5.5,
+   "tipCm": 3.0,
+   "widestCm": 12.7
+  }
+ ],
+ "sizeColumns": [
+  {
+   "key": "lengthCm",
+   "label": "Total height"
+  },
+  {
+   "key": "hornCm",
+   "label": "Horn length"
+  },
+  {
+   "key": "hornBaseCm",
+   "label": "Horn base"
+  },
+  {
+   "key": "tipCm",
+   "label": "Near tip"
+  },
+  {
+   "key": "widestCm",
+   "label": "Head width"
+  }
+ ],
+ "sizeNote": "Measured from our 3D model; horn widths include the raised ribbon and stars. Use the diameter ring in the 3D viewer to check the width at any point, or see it at true size in your room with AR."
+}
