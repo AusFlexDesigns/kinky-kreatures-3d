@@ -140,7 +140,12 @@ scoped += ('\n' + P + ' .t-cyber .fg{top:3%;height:64%;clip-path:none}'
            + P + ' .t-soda .fg{position:absolute;right:6%;top:8%;height:84%;width:auto;max-width:none;z-index:-1;filter:drop-shadow(0 18px 22px #000);transition:transform .5s}'
            + P + ' .t-soda:hover .fg{transform:scale(1.04)}'
            + P + ' .t-soda p{max-width:26ch}'
-           + P + ' .t-cyber:hover .fg{transform:translateX(-50%) scale(1.03)}')
+           + P + ' .t-cyber:hover .fg{transform:translateX(-50%) scale(1.03)}'
+           # bottom row is four across on desktop (Komet added, 5 Dec): taller tiles, toys in the top part, text clear below
+           + '@media (min-width:981px){' + P + ' .t-komet,' + P + ' .t-tiamat,' + P + ' .t-sole,' + P + ' .t-soda{min-height:330px}'
+           + P + ' .t-komet .fg{right:auto;left:50%;top:3%;height:62%;transform:translateX(-50%)}' + P + ' .t-komet:hover .fg{transform:translateX(-50%) scale(1.04)}'
+           + P + ' .t-soda .fg{right:50%;top:5%;height:56%;transform:translateX(50%)}' + P + ' .t-soda:hover .fg{transform:translateX(50%) scale(1.04)}'
+           + P + ' .t-komet p,' + P + ' .t-soda p{max-width:none}}')
 # 7. Less dead space between This Month's Favourites and the size chart (the bestiary used to sit between them).
 main, n = re.subn(r'<section class="band scale" id="scale"', '<section class="band scale" id="scale" style="padding-top:24px"', main); assert n == 1, 'scale band'
 
