@@ -18,6 +18,7 @@ TOYS = {'Draco': 'draco', 'DragonSheath': 'dragon-sheath', 'Giga': 'giga', 'Horn
         'Kaio': 'kaio', 'Kraken': 'kraken', 'Krescent': 'krescent', 'Kristal': 'kristal', 'OctoPlug': 'octoplug',
         'Saddleback': 'saddleback', 'Slime': 'slime', 'Sole': 'sole', 'DuoSole': 'duo-sole', 'TentacleVibeWrap': 'vibe-wrap',
         'TheBlackLotus': 'black-lotus', 'TentacleGrinderGlove': 'grinder-glove', 'Tiamat': 'tiamat', 'UnicornHead': 'unicorn-head', 'Zilla': 'zilla',
+        'SodaCan': ('cans', 'soda'), 'MonsterCan': ('cans', 'monster'),
         'TheCoreNode': ('cyber-tech', 'core-node'), 'TheMatrixRoot': ('cyber-tech', 'matrix-root'), 'TheSub-Net': ('cyber-tech', 'sub-net')}
 
 

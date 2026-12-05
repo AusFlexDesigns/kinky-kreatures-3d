@@ -1,4 +1,11 @@
 {
+ "model": "cans",
+ "viewer": {
+  "sizes": {
+   "SODA": "soda",
+   "MONSTER": "monster"
+  }
+ },
  "shortName": "Drink Can",
  "eyebrow": "NOVELTY INSERTABLE · MADE TO ORDER",
  "hook": "Pop open a new realm of pleasure – the iconic shape of a soda or Monster can, in silicone.",
