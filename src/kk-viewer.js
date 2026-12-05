@@ -507,7 +507,8 @@ class KKToyViewer extends HTMLElement {
     new Box3().setFromObject(mesh).getSize(this._size3);
     this._buildCut(mesh); this._buildExtras(); if (this._state.cut) this._setCut(true, true);
     if (this._state.gauge) this._moveGauge(this._gaugeAt);
-    if (!this._framed) { this._frame(); this._framed = true; } else this._dirty = true;
+    // switching to a smaller size keeps the camera so the difference shows; a taller one is re-fitted so it isn't cut off
+    if (!this._framed || this._size3.y > (this._framedH || 0) * 1.08) { this._frame(); this._framed = true; } else this._dirty = true;
     this._root.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === v.id)));
     const here = this._manifest.sizes.filter((s) => s.id === v.id).map((s) => s.base);   // bases this size comes with
     this._root.querySelectorAll('[data-b]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.b === v.base)); b.hidden = !here.includes(b.dataset.b); });
@@ -577,6 +578,7 @@ float kkF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a 
   }
 
   _frame() {
+    this._framedH = this._size3.y;
     const s = this._size3, h = s.y, r = Math.max(s.x, s.z) / 2, cam = this._camera;
     const extra = (this._state.ruler ? 0.06 : 0) + (this._state.can !== 'none' ? 0.09 : 0);
     const labels = this._state.ruler || this._state.can !== 'none';
