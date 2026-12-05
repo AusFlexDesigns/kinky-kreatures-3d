@@ -139,7 +139,7 @@ scoped += ('\n' + P + ' .t-cyber .fg{top:3%;height:64%;clip-path:none}'
            + P + ' .t-soda:hover .fg{transform:scale(1.04)}'
            + P + ' .t-soda p{max-width:26ch}'
            + P + ' .t-cyber:hover .fg{transform:translateX(-50%) scale(1.03)}'
-           + '@media (max-width:980px){' + P + ' .t-komet .fg{right:0}' + P + ' .t-komet p{max-width:15ch}}')
+           + '@media (max-width:980px){' + P + ' .t-komet .fg{right:-5%;top:-6%;height:100%}' + P + ' .t-komet p{max-width:15ch}}')
 # 7. Less dead space between This Month's Favourites and the size chart (the bestiary used to sit between them).
 main, n = re.subn(r'<section class="band scale" id="scale"', '<section class="band scale" id="scale" style="padding-top:24px"', main); assert n == 1, 'scale band'
 
