@@ -1,5 +1,6 @@
 // Kinky Kreatures product page.
-// Products listed in pages/index.json (AusFlexDesigns/kinky-kreatures-3d on GitHub) get the new layout:
+// Products listed in pages/index.json (AusFlexDesigns/kinky-kreatures-3d on GitHub, at the tag in KK below –
+// bump KK whenever a product is added to the index) get the new layout:
 // the custom element #kkProduct draws the whole page, and the standard Wix product widget is collapsed.
 // Every other product keeps the standard Wix product page.
 import wixLocationFrontend from 'wix-location-frontend';
@@ -9,7 +10,7 @@ import wixSeoFrontend from 'wix-seo-frontend';
 import { productsV3 } from '@wix/stores';
 import { getUsPricing, addToCartFor, syncCartCountry, productSchema } from 'backend/kkUsPricing.web';
 
-const KK = 'https://cdn.jsdelivr.net/gh/AusFlexDesigns/kinky-kreatures-3d@v14/';
+const KK = 'https://cdn.jsdelivr.net/gh/AusFlexDesigns/kinky-kreatures-3d@v109/';
 /** @type {any} */
 const FIELDS = ['MEDIA_ITEMS_INFO', 'PLAIN_DESCRIPTION', 'INFO_SECTION', 'INFO_SECTION_PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES', 'CURRENCY', 'BREADCRUMBS_INFO'];
 
