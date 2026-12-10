@@ -126,7 +126,7 @@ function computeSections(geometry, count = 90) {
 // Each slice through the toy is chained into closed outlines; an outline that sits inside another is a hollow.
 // The largest hollow in each slice is the cavity. Its "clear" diameter is the widest circle that fits inside it
 // (what will actually pass through), and "widest" is its longest straight line across.
-function sliceLoopsY(pos, idx, ylo, yhi, y) {
+function sliceLoopsY(pos, idx, ylo, yhi, y, weld) {
   const pts = new Map(), adj = new Map();
   const key = (i, j) => (i < j ? i * 4194304 + j : j * 4194304 + i);
   const at = (i, j) => {
@@ -137,7 +137,7 @@ function sliceLoopsY(pos, idx, ylo, yhi, y) {
   const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
   for (let t = 0, n = idx.length / 3; t < n; t++) {
     if (ylo[t] > y || yhi[t] < y) continue;
-    const v = [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]], e = [];
+    const v = [weld[idx[t * 3]], weld[idx[t * 3 + 1]], weld[idx[t * 3 + 2]]], e = [];
     for (let k = 0; k < 3; k++) { const i = v[k], j = v[(k + 1) % 3]; if ((pos[i * 3 + 1] > y) !== (pos[j * 3 + 1] > y)) e.push(at(i, j)); }
     if (e.length === 2) link(e[0], e[1]);
   }
@@ -156,13 +156,20 @@ function sliceLoopsY(pos, idx, ylo, yhi, y) {
 const polyArea = (L) => { let a = 0; for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
 const inPoly = (L, x, z) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], b = L[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 function computeInnerSections(geometry, count = 72) {
-  const pos = geometry.attributes.position.array, idx = geometry.index.array, n = idx.length / 3;
+  const pos = geometry.attributes.position.array, n = geometry.index ? geometry.index.count / 3 : pos.length / 9;
+  const idx = geometry.index ? geometry.index.array : Uint32Array.from({ length: n * 3 }, (_, i) => i);
+  // the web model splits vertices along texture seams: join vertices at the same spot so slice outlines close up
+  const nv = pos.length / 3, weld = new Uint32Array(nv), seen = new Map();
+  for (let i = 0; i < nv; i++) {
+    const k = Math.round(pos[i * 3] * 1e5) + ',' + Math.round(pos[i * 3 + 1] * 1e5) + ',' + Math.round(pos[i * 3 + 2] * 1e5);
+    const w = seen.get(k); if (w === undefined) { seen.set(k, i); weld[i] = i; } else weld[i] = w;
+  }
   const ylo = new Float32Array(n), yhi = new Float32Array(n);
   for (let t = 0; t < n; t++) { const a = pos[idx[t * 3] * 3 + 1], b = pos[idx[t * 3 + 1] * 3 + 1], c = pos[idx[t * 3 + 2] * 3 + 1]; ylo[t] = Math.min(a, b, c); yhi[t] = Math.max(a, b, c); }
   geometry.computeBoundingBox(); const bb = geometry.boundingBox, h = bb.max.y - bb.min.y, out = [];
   for (let i = 0; i < count; i++) {
     const y = bb.min.y + h * (0.02 + 0.96 * (i / (count - 1)));
-    const loops = sliceLoopsY(pos, idx, ylo, yhi, y).map((L) => ({ L, a: polyArea(L) })).sort((p, q) => q.a - p.a);
+    const loops = sliceLoopsY(pos, idx, ylo, yhi, y, weld).map((L) => ({ L, a: polyArea(L) })).sort((p, q) => q.a - p.a);
     let hole = null;
     for (let k = 1; k < loops.length && !hole; k++) {
       if (loops[k].a < 3e-5) break;                                   // ignore hollows under 0.3 cm²
@@ -475,7 +482,12 @@ class KKToyViewer extends HTMLElement {
   }
 
   _moveGauge(t) {
-    const S = this._sections(); if (!S.length) return;
+    const S = this._sections();
+    if (!S.length) {
+      // a hollow toy whose cavity couldn't be traced: hide the inside button rather than show a stray ring
+      if (this._gaugeMode === 'in') { this._$('[data-gi]').hidden = true; this._setGauge(false, 'out'); }
+      return;
+    }
     this._gaugeAt = Math.min(1, Math.max(0, t));
     const inner = this._gaugeMode === 'in';
     const sec = S[Math.round(this._gaugeAt * (S.length - 1))]; this._sec = sec;
