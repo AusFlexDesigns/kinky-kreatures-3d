@@ -465,10 +465,25 @@ class KKToyViewer extends HTMLElement {
     this._$('.readout').classList.toggle('in', inner);
     // the inside ring sits inside the toy, so open the cutaway to show it
     if (on && inner && !this._state.cut) { this._setCut(true); this._$('[data-v="cut"]').setAttribute('aria-pressed', 'true'); }
+    if (on && inner) this._aimInside();
     this._gauge.visible = on; this._$('.readout').hidden = !on;
     // while measuring, finger drags belong to the viewer (so the ring can slide up and down) instead of scrolling the page
     this._renderer.domElement.style.touchAction = on ? 'none' : 'pan-y';
     if (on) this._moveGauge(this._gaugeAt); else this._dirty = true;
+  }
+
+  // swing the camera to face the cut face from a little above, so the inside ring reads as a ring, not a line
+  _aimInside() {
+    const c = this._camera, t = this._controls.target, d = c.position.distanceTo(t), az = 1.15, el = 0.42;
+    const from = c.position.clone(), to = new Vector3(t.x + d * Math.cos(el) * Math.sin(az), t.y + d * Math.sin(el), t.z + d * Math.cos(el) * Math.cos(az));
+    const t0 = performance.now(), id = (this._aimId = (this._aimId || 0) + 1);
+    const step = () => {
+      if (id !== this._aimId) return;
+      const k = Math.min(1, (performance.now() - t0) / 650), e = 1 - Math.pow(1 - k, 3);
+      c.position.lerpVectors(from, to, e); this._controls.update(); this._dirty = true;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    step();
   }
 
   _sections() {
