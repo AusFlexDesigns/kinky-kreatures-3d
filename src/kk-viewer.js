@@ -122,6 +122,84 @@ function computeSections(geometry, count = 90) {
   return out;
 }
 
+// ---- inside diameter (masturbators and other hollow toys): the cavity outline in level slices ----
+// Each slice through the toy is chained into closed outlines; an outline that sits inside another is a hollow.
+// The largest hollow in each slice is the cavity. Its "clear" diameter is the widest circle that fits inside it
+// (what will actually pass through), and "widest" is its longest straight line across.
+function sliceLoopsY(pos, idx, ylo, yhi, y) {
+  const pts = new Map(), adj = new Map();
+  const key = (i, j) => (i < j ? i * 4194304 + j : j * 4194304 + i);
+  const at = (i, j) => {
+    const k = key(i, j); let p = pts.get(k); if (p) return k;
+    const yi = pos[i * 3 + 1], yj = pos[j * 3 + 1], t = (y - yi) / (yj - yi);
+    pts.set(k, [pos[i * 3] + (pos[j * 3] - pos[i * 3]) * t, pos[i * 3 + 2] + (pos[j * 3 + 2] - pos[i * 3 + 2]) * t]); return k;
+  };
+  const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
+  for (let t = 0, n = idx.length / 3; t < n; t++) {
+    if (ylo[t] > y || yhi[t] < y) continue;
+    const v = [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]], e = [];
+    for (let k = 0; k < 3; k++) { const i = v[k], j = v[(k + 1) % 3]; if ((pos[i * 3 + 1] > y) !== (pos[j * 3 + 1] > y)) e.push(at(i, j)); }
+    if (e.length === 2) link(e[0], e[1]);
+  }
+  const seen = new Set(), loops = [];
+  for (const start of adj.keys()) {
+    if (seen.has(start)) continue;
+    const loop = []; let prev = -1, cur = start;
+    while (cur !== undefined && !seen.has(cur)) {
+      seen.add(cur); loop.push(pts.get(cur));
+      const nb = adj.get(cur) || []; const next = nb[0] !== prev ? nb[0] : nb[1]; prev = cur; cur = next;
+    }
+    if (loop.length >= 6) loops.push(loop);
+  }
+  return loops;
+}
+const polyArea = (L) => { let a = 0; for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+const inPoly = (L, x, z) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], b = L[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+function computeInnerSections(geometry, count = 72) {
+  const pos = geometry.attributes.position.array, idx = geometry.index.array, n = idx.length / 3;
+  const ylo = new Float32Array(n), yhi = new Float32Array(n);
+  for (let t = 0; t < n; t++) { const a = pos[idx[t * 3] * 3 + 1], b = pos[idx[t * 3 + 1] * 3 + 1], c = pos[idx[t * 3 + 2] * 3 + 1]; ylo[t] = Math.min(a, b, c); yhi[t] = Math.max(a, b, c); }
+  geometry.computeBoundingBox(); const bb = geometry.boundingBox, h = bb.max.y - bb.min.y, out = [];
+  for (let i = 0; i < count; i++) {
+    const y = bb.min.y + h * (0.02 + 0.96 * (i / (count - 1)));
+    const loops = sliceLoopsY(pos, idx, ylo, yhi, y).map((L) => ({ L, a: polyArea(L) })).sort((p, q) => q.a - p.a);
+    let hole = null;
+    for (let k = 1; k < loops.length && !hole; k++) {
+      if (loops[k].a < 3e-5) break;                                   // ignore hollows under 0.3 cm²
+      const [x, z] = loops[k].L[0]; let depth = 0;
+      for (let j = 0; j < k; j++) if (inPoly(loops[j].L, x, z)) depth++;
+      if (depth % 2 === 1) hole = loops[k].L;                          // inside an odd number of outlines = a hollow
+    }
+    if (hole) out.push({ y, hole });
+  }
+  return out;
+}
+function measureHole(sec) {
+  if (sec.diameter) return sec;
+  const L = sec.hole; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, z] of L) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const clear = (x, z) => { if (!inPoly(L, x, z)) return -1; let m = Infinity;
+    for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[j], b = L[i], dx = b[0] - a[0], dz = b[1] - a[1], ll = dx * dx + dz * dz || 1e-12;
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / ll)), ex = a[0] + dx * t - x, ez = a[1] + dz * t - z; m = Math.min(m, ex * ex + ez * ez); }
+    return Math.sqrt(m); };
+  // widest circle that fits: coarse grid, then zoom in around the best point
+  let best = { r: -1, x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, sx = (x1 - x0) / 2, sz = (z1 - z0) / 2;
+  for (let pass = 0; pass < 5; pass++) {
+    const cx = best.x, cz = best.z, N = pass ? 8 : 24;
+    for (let a = 0; a <= N; a++) for (let b = 0; b <= N; b++) {
+      const x = cx - sx + (2 * sx * a) / N, z = cz - sz + (2 * sz * b) / N, r = clear(x, z);
+      if (r > best.r) best = { r, x, z };
+    }
+    sx /= 3.2; sz /= 3.2;
+  }
+  const H = hull2(L); let w = 0;
+  for (let a = 0; a < H.length; a++) for (let b = a + 1; b < H.length; b++) w = Math.max(w, Math.hypot(H[b][0] - H[a][0], H[b][1] - H[a][1]));
+  sec.diameter = Math.max(0, best.r) * 2; sec.widest = w;
+  sec.centre = [best.x, sec.y, best.z]; sec.normal = [0, 1, 0];
+  sec.a = [best.x, sec.y, best.z - best.r]; sec.b = [best.x, sec.y, best.z + best.r];
+  return sec;
+}
+
 let modelViewerPromise = null;
 const downloads = new Map();
 // a model can also come as {"b64": "..."} JSON, for hosts that only serve web file types
@@ -152,6 +230,7 @@ const ICON = {
   base: '<ellipse cx="12" cy="16" rx="8" ry="3.5"/><path d="M8 15V8c0-2 2-5 4-5s4 3 4 5v7"/>',
   reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>',
   gauge: '<path d="M9 2.5v19M15 2.5v19"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/>',
+  gaugeIn: '<path d="M4.5 3v18M19.5 3v18M8 3v18M16 3v18"/><ellipse cx="12" cy="12" rx="3.6" ry="1.6"/>',
   ar: '<path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11l8-4.5M12 11v9M12 11L4 6.5"/>',
 };
 const svg = (k) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
@@ -185,6 +264,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ar[hidden]{display:none}
 .readout{position:absolute;left:0;top:0;z-index:2;margin:0;padding:6px 10px;border-radius:10px;background:rgba(21,10,51,.82);border:1.5px solid var(--kk-accent,#ff4d6d);font-size:15px;font-weight:800;line-height:1.25;white-space:nowrap;cursor:ns-resize;touch-action:none;user-select:none;transform:translate(0,-50%)}
 .readout::before{content:'⇕';float:left;margin:2px 8px 0 0;font-size:16px;color:var(--kk-accent,#ff4d6d)}
+.readout.in{border-color:#35d6ff}
 .readout small{display:block;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.75)}
 .readout[hidden]{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -225,6 +305,7 @@ class KKToyViewer extends HTMLElement {
     <button class="icon" data-t="soda" aria-pressed="false" aria-label="Show soda can for scale" title="Soda can">${svg('soda')}</button>
     <button class="icon" data-t="monster" aria-pressed="false" aria-label="Show Monster can for scale" title="Monster can">${svg('monster')}</button>
     <button class="icon" data-g aria-pressed="false" aria-label="Measure diameter. Drag the ring, or use the up and down arrow keys" title="Diameter">${svg('gauge')}</button>
+    <button class="icon" data-gi hidden aria-pressed="false" aria-label="Measure the inside diameter. Drag the ring, or use the up and down arrow keys" title="Inside diameter">${svg('gaugeIn')}</button>
   </div>
   <div class="col views" role="group" aria-label="Views">
     <button class="icon" data-v="cut" aria-pressed="false" aria-label="Cutaway view" title="See inside">${svg('cut')}</button>
@@ -329,7 +410,7 @@ class KKToyViewer extends HTMLElement {
     this._gauge.add(this._ring, this._ringHit, this._span);
     this._ray = new Raycaster();
     this._size3 = new Vector3(0.1, 0.3, 0.1);
-    this._state = { ruler: false, can: 'none', cut: false, gauge: false }; this._refs = {}; this._gaugeAt = 0.5;
+    this._state = { ruler: false, can: 'none', cut: false, gauge: false }; this._refs = {}; this._gaugeAt = 0.5; this._gaugeMode = 'out';
     this._cache = {};
 
     const resize = () => {
@@ -357,7 +438,8 @@ class KKToyViewer extends HTMLElement {
     this._$('[data-v="reset"]').addEventListener('click', () => { if (this._state.cut) { this._setCut(false); this._$('[data-v="cut"]').setAttribute('aria-pressed', 'false'); } this._frame(); });
     this._$('.ar').addEventListener('click', () => this._openAR());
     const g = this._$('[data-g]');
-    g.addEventListener('click', () => this._setGauge(!this._state.gauge));
+    g.addEventListener('click', () => this._setGauge(!(this._state.gauge && this._gaugeMode === 'out'), 'out'));
+    this._$('[data-gi]').addEventListener('click', () => this._setGauge(!(this._state.gauge && this._gaugeMode === 'in'), 'in'));
     g.addEventListener('keydown', (e) => {
       if (!this._state.gauge || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
       e.preventDefault(); this._moveGauge(this._gaugeAt + (e.key === 'ArrowUp' ? 0.02 : -0.02));
@@ -366,8 +448,16 @@ class KKToyViewer extends HTMLElement {
   }
 
   // ---- diameter gauge ----
-  _setGauge(on) {
-    this._state.gauge = on; this._$('[data-g]').setAttribute('aria-pressed', String(on));
+  _setGauge(on, mode) {
+    if (mode) this._gaugeMode = mode;
+    const inner = this._gaugeMode === 'in';
+    this._state.gauge = on;
+    this._$('[data-g]').setAttribute('aria-pressed', String(on && !inner));
+    this._$('[data-gi]').setAttribute('aria-pressed', String(on && inner));
+    this._ring.material.color.set(inner ? 0x35d6ff : 0xff4d6d); this._ring.material.emissive.set(inner ? 0x0b4a5a : 0x5a0f22);
+    this._$('.readout').classList.toggle('in', inner);
+    // the inside ring sits inside the toy, so open the cutaway to show it
+    if (on && inner && !this._state.cut) { this._setCut(true); this._$('[data-v="cut"]').setAttribute('aria-pressed', 'true'); }
     this._gauge.visible = on; this._$('.readout').hidden = !on;
     // while measuring, finger drags belong to the viewer (so the ring can slide up and down) instead of scrolling the page
     this._renderer.domElement.style.touchAction = on ? 'none' : 'pan-y';
@@ -376,6 +466,10 @@ class KKToyViewer extends HTMLElement {
 
   _sections() {
     const mesh = this._toy.children[0]; if (!mesh) return [];
+    if (this._gaugeMode === 'in') {
+      if (!mesh.userData.inner) mesh.userData.inner = computeInnerSections(mesh.geometry);
+      return mesh.userData.inner;
+    }
     if (!mesh.userData.sections) mesh.userData.sections = computeSections(mesh.geometry);
     return mesh.userData.sections;
   }
@@ -383,8 +477,10 @@ class KKToyViewer extends HTMLElement {
   _moveGauge(t) {
     const S = this._sections(); if (!S.length) return;
     this._gaugeAt = Math.min(1, Math.max(0, t));
+    const inner = this._gaugeMode === 'in';
     const sec = S[Math.round(this._gaugeAt * (S.length - 1))]; this._sec = sec;
-    const R = sec.diameter / 2 + 0.006;
+    if (inner) measureHole(sec);
+    const R = inner ? Math.max(0.002, sec.diameter / 2 - 0.001) : sec.diameter / 2 + 0.006;
     this._ring.scale.set(R, R, R); this._ring.geometry.dispose();
     this._ring.geometry = new TorusGeometry(1, 0.0022 / R, 12, 96);
     this._ringHit.scale.set(R, R, R);
@@ -392,15 +488,22 @@ class KKToyViewer extends HTMLElement {
     for (const o of [this._ring, this._ringHit]) { o.position.set(...sec.centre); o.quaternion.copy(q); }
     this._span.geometry.dispose();
     this._span.geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([...sec.a, ...sec.b], 3));
-    const cm = sec.diameter * 100, gcm = sec.girth * 100;
-    this._$('.readout').innerHTML = `Ø ${cm.toFixed(1)} cm · ${(cm / 2.54).toFixed(2)}″<small>Girth ${gcm.toFixed(1)} cm · ${(gcm / 2.54).toFixed(1)}″</small>`;
-    this._$('.sr').textContent = `Diameter ${cm.toFixed(1)} centimetres, ${(cm / 2.54).toFixed(2)} inches`;
+    const cm = sec.diameter * 100;
+    if (inner) {
+      const wcm = sec.widest * 100;
+      this._$('.readout').innerHTML = `Inside Ø ${cm.toFixed(1)} cm · ${(cm / 2.54).toFixed(2)}″<small>Widest ${wcm.toFixed(1)} cm · ${(wcm / 2.54).toFixed(2)}″</small>`;
+      this._$('.sr').textContent = `Inside diameter ${cm.toFixed(1)} centimetres, ${(cm / 2.54).toFixed(2)} inches; widest ${wcm.toFixed(1)} centimetres`;
+    } else {
+      const gcm = sec.girth * 100;
+      this._$('.readout').innerHTML = `Ø ${cm.toFixed(1)} cm · ${(cm / 2.54).toFixed(2)}″<small>Girth ${gcm.toFixed(1)} cm · ${(gcm / 2.54).toFixed(1)}″</small>`;
+      this._$('.sr').textContent = `Diameter ${cm.toFixed(1)} centimetres, ${(cm / 2.54).toFixed(2)} inches`;
+    }
     this._dirty = true;
   }
 
   _placeReadout() {
     const sec = this._sec, el = this._$('.readout'); if (!sec) return;
-    const R = sec.diameter / 2 + 0.006, cam = this._camera;
+    const R = this._gaugeMode === 'in' ? sec.diameter / 2 : sec.diameter / 2 + 0.006, cam = this._camera;
     const right = new Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
     const p = new Vector3(...sec.centre).addScaledVector(right, R + 0.012).project(cam);
     const st = this._$('.stage'), W = st.clientWidth, H = st.clientHeight;
@@ -506,7 +609,10 @@ class KKToyViewer extends HTMLElement {
     this._toy.clear(); this._toy.add(mesh);
     new Box3().setFromObject(mesh).getSize(this._size3);
     this._buildCut(mesh); this._buildExtras(); if (this._state.cut) this._setCut(true, true);
-    if (this._state.gauge) this._moveGauge(this._gaugeAt);
+    // inside diameter only for toys marked hollow in their manifest (whole toy, or one size/base such as a masturbator base)
+    const hollow = !!(this._manifest.inside || v.inside); this._$('[data-gi]').hidden = !hollow;
+    if (this._state.gauge && this._gaugeMode === 'in' && !hollow) this._setGauge(false, 'out');
+    else if (this._state.gauge) this._moveGauge(this._gaugeAt);
     // switching to a smaller size keeps the camera so the difference shows; a taller one is re-fitted so it isn't cut off
     if (!this._framed || this._size3.y > (this._framedH || 0) * 1.08) { this._frame(); this._framed = true; } else this._dirty = true;
     this._root.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === v.id)));
