@@ -80,6 +80,14 @@ script = script[:start] + script[end:]
 script = script.replace("const l = document.getElementById('npLink'); l.href = SHOP + h[4]; l.textContent = `Shop ${h[1]} →`; setStChar(h[4]); });\npourTxt();",
                         "document.getElementById('npChoose').href = SHOP + h[4]; setStChar(h[4]); });")
 assert 'npChoose' in script and 'pourTxt' not in script and 'SOLID' not in script, 'hero colour code not removed'
+# William: a different Kreature greets each visit (random, never the same one twice in a row for that visitor)
+script = script.replace("document.getElementById('npChoose').href = SHOP + h[4]; setStChar(h[4]); });",
+                        "document.getElementById('npChoose').href = SHOP + h[4]; setStChar(h[4]); });\n"
+                        "{ let last = ''; try { last = localStorage.getItem('kkHero') || ''; } catch (e) {}\n"
+                        "  const pool = HERO.map((h, i) => i).filter((i) => HERO[i][4] !== last), i = pool[Math.floor(Math.random() * pool.length)];\n"
+                        "  try { localStorage.setItem('kkHero', HERO[i][4]); } catch (e) {}\n"
+                        "  const b = pick.querySelector(`[data-h=\"${i}\"]`); if (b) { b.click(); pick.scrollLeft = Math.max(0, b.offsetLeft - (pick.clientWidth - b.offsetWidth) / 2); } }", 1)
+assert "kkHero" in script, 'random hero not added'
 script, n = re.subn(r"\$\{charSrc\(h\[4\]\) \? `<img class=\"ci\"[^`]*` : ''\}", '', script); assert n == 1, 'chip icons not removed'
 # every product in the grid list that has a 3D model, in the same order
 plist = re.findall(r"\['([a-z0-9-]+)', '([^']+)', '([^']*)', (\d+), '[^']*', \[[^\]]*\], 1\]", script)
