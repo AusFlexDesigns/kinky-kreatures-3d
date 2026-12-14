@@ -94,7 +94,7 @@ pick.addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); 
 { let last = ''; try { last = localStorage.getItem('kkHero') || ''; } catch (e) {}
   const pool = HERO.map((h, i) => i).filter((i) => HERO[i][4] !== last), i = pool[Math.floor(Math.random() * pool.length)];
   try { localStorage.setItem('kkHero', HERO[i][4]); } catch (e) {}
-  const b = pick.querySelector(`[data-h="${i}"]`); if (b) { b.click(); pick.scrollLeft = Math.max(0, b.offsetLeft - (pick.clientWidth - b.offsetWidth) / 2); } }
+  const b = pick.querySelector(`[data-h="${i}"]`); if (b) { b.click(); pick.scrollLeft = Math.max(0, b.getBoundingClientRect().left - pick.getBoundingClientRect().left + pick.scrollLeft - (pick.clientWidth - b.offsetWidth) / 2); } }
 
 // ---------- to scale ----------
 const SIL = { kraken: ['Kraken', { small: 'xsmall', medium: 'medium', large: 'large' }], krescent: ['Krescent', { small: 'small', medium: 'medium', large: 'large' }], komet: ['Komet', { small: 'main', medium: 'main', large: 'main' }], giga: ['Giga', { small: 'small', medium: 'medium', large: 'large' }], kaio: ['Kaio', { small: 'xsmall', medium: 'medium', large: 'xlarge' }], 'cyber-tech': ['Core Node', { small: 'core-node', medium: 'core-node', large: 'core-node' }], kaden: ['Kaden', { small: 'small', medium: 'small', large: 'large' }], draco: ['Draco', { small: 'small', medium: 'medium', large: 'large' }], zilla: ['Zilla', { small: 'small', medium: 'medium', large: 'large' }], slime: ['Slime', { small: 'main', medium: 'main', large: 'main' }], octoplug: ['Octoplug', { small: 'small', medium: 'medium', large: 'large' }], kristal: ['Kristal', { small: 'small', medium: 'medium', large: 'large' }] };

@@ -86,7 +86,7 @@ script = script.replace("document.getElementById('npChoose').href = SHOP + h[4];
                         "{ let last = ''; try { last = localStorage.getItem('kkHero') || ''; } catch (e) {}\n"
                         "  const pool = HERO.map((h, i) => i).filter((i) => HERO[i][4] !== last), i = pool[Math.floor(Math.random() * pool.length)];\n"
                         "  try { localStorage.setItem('kkHero', HERO[i][4]); } catch (e) {}\n"
-                        "  const b = pick.querySelector(`[data-h=\"${i}\"]`); if (b) { b.click(); pick.scrollLeft = Math.max(0, b.offsetLeft - (pick.clientWidth - b.offsetWidth) / 2); } }", 1)
+                        "  const b = pick.querySelector(`[data-h=\"${i}\"]`); if (b) { b.click(); pick.scrollLeft = Math.max(0, b.getBoundingClientRect().left - pick.getBoundingClientRect().left + pick.scrollLeft - (pick.clientWidth - b.offsetWidth) / 2); } }", 1)
 assert "kkHero" in script, 'random hero not added'
 script, n = re.subn(r"\$\{charSrc\(h\[4\]\) \? `<img class=\"ci\"[^`]*` : ''\}", '', script); assert n == 1, 'chip icons not removed'
 # every product in the grid list that has a 3D model, in the same order
